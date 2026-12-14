@@ -1,0 +1,2436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>IPL Mock Auction — Pro</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --bg:#080c14;--panel:#111a2b;--panel-2:#16223a;--line:#243252;
+    --txt:#e8eefb;--muted:#8193b3;--gold:#ffc94d;--green:#2ee08a;
+    --red:#ff5d6c;--blue:#4f8cff;--overseas:#ff9a3d;--rtm:#c084fc;
+  }
+  body{
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+    background:radial-gradient(1100px 600px at 50% -15%, #1b2c4d 0%, transparent 60%),
+      radial-gradient(900px 500px at 100% 110%, #1a2b1f 0%, transparent 55%),var(--bg);
+    color:var(--txt);min-height:100vh;padding:14px;-webkit-font-smoothing:antialiased;
+  }
+  .setup-screen{
+    position:fixed;inset:0;z-index:100;
+    background:radial-gradient(1000px 600px at 50% 10%, rgba(255,201,77,.08), transparent 60%),
+      radial-gradient(800px 500px at 100% 100%, rgba(79,140,255,.08), transparent 55%),#050811;
+    overflow-y:auto;padding:24px;display:flex;align-items:flex-start;justify-content:center;
+  }
+  .setup-screen.hidden{display:none}
+  .setup-container{
+    max-width:1080px;width:100%;margin:auto;
+    background:linear-gradient(180deg,#111a2b,#0a1220);
+    border:1px solid var(--line);border-radius:22px;padding:34px 30px;
+    box-shadow:0 20px 60px rgba(0,0,0,.5);
+  }
+  .setup-header{text-align:center;margin-bottom:30px}
+  .setup-logo{
+    width:70px;height:70px;border-radius:18px;display:inline-grid;place-items:center;
+    font-size:36px;background:linear-gradient(135deg,#ffc94d,#ff8a3d);
+    box-shadow:0 0 40px rgba(255,180,70,.4);margin-bottom:14px;
+  }
+  .setup-header h1{
+    font-size:1.8rem;letter-spacing:.12em;font-weight:900;
+    background:linear-gradient(135deg,#fff,#ffc94d);
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  }
+  .setup-header p{color:var(--muted);font-size:.85rem;margin-top:6px;letter-spacing:.04em}
+  .setup-section{margin-bottom:28px}
+  .setup-section h2{
+    font-size:.78rem;letter-spacing:.18em;text-transform:uppercase;
+    color:var(--gold);font-weight:800;margin-bottom:14px;
+    display:flex;align-items:center;gap:10px;
+  }
+  .setup-section h2::after{content:'';flex:1;height:1px;background:var(--line)}
+  .mode-cards{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .mode-card{
+    background:var(--panel-2);border:2px solid var(--line);border-radius:14px;
+    padding:18px;cursor:pointer;transition:.2s;position:relative;
+  }
+  .mode-card:hover{border-color:#3a4d78;transform:translateY(-2px)}
+  .mode-card.selected{
+    border-color:var(--gold);
+    background:linear-gradient(180deg, rgba(255,201,77,.1), var(--panel-2));
+    box-shadow:0 0 0 1px rgba(255,201,77,.3), 0 6px 24px rgba(255,201,77,.12);
+  }
+  .mode-card.selected::before{
+    content:'✓';position:absolute;top:12px;right:14px;
+    width:24px;height:24px;border-radius:50%;background:var(--gold);
+    color:#241a00;display:grid;place-items:center;font-size:.8rem;font-weight:900;
+  }
+  .mode-icon{font-size:1.8rem;margin-bottom:8px}
+  .mode-card h3{font-size:.95rem;font-weight:800;margin-bottom:6px}
+  .mode-card p{font-size:.74rem;color:var(--muted);line-height:1.55}
+  .mode-card .mode-detail{
+    margin-top:10px;font-size:.68rem;color:#5f7396;
+    padding-top:10px;border-top:1px dashed #24324f;
+  }
+  .team-select-grid{
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;
+  }
+  .team-option{
+    background:var(--panel-2);border:2px solid transparent;border-radius:11px;
+    padding:11px 12px;cursor:pointer;transition:.18s;
+    display:flex;align-items:center;gap:10px;position:relative;
+  }
+  .team-option:hover{background:#1c2a47;transform:translateY(-1px)}
+  .team-option.selected{
+    border-color:var(--gold);
+    background:linear-gradient(135deg, rgba(255,201,77,.08), #1c2a47);
+    box-shadow:0 0 0 1px rgba(255,201,77,.3);
+  }
+  .team-option.human{border-color:var(--green);box-shadow:0 0 0 1px rgba(46,224,138,.3)}
+  .team-option .tb{
+    width:34px;height:34px;flex:0 0 34px;border-radius:9px;
+    display:grid;place-items:center;font-size:.64rem;font-weight:900;color:#0b0f16;
+  }
+  .team-option .info{min-width:0;flex:1}
+  .team-option .tn{font-size:.76rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .team-option .tm{font-size:.62rem;color:var(--muted);margin-top:1px}
+  .human-toggle{
+    position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:7px;
+    display:grid;place-items:center;font-size:.82rem;
+    background:rgba(255,255,255,.06);border:1px solid #2a3b5e;
+    cursor:pointer;transition:.15s;
+  }
+  .human-toggle:hover{background:rgba(255,255,255,.14)}
+  .human-toggle.on{background:rgba(46,224,138,.2);border-color:var(--green)}
+  .setup-options{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;
+  }
+  .option-card{
+    background:var(--panel-2);border-radius:11px;padding:14px 16px;border:1px solid var(--line);
+  }
+  .option-card label{
+    font-size:.7rem;color:var(--muted);font-weight:700;
+    letter-spacing:.08em;text-transform:uppercase;display:block;margin-bottom:10px;
+  }
+  .option-card .value{color:var(--gold);font-weight:800;font-size:.85rem;margin-top:6px}
+  .option-card input[type="range"]{width:100%;accent-color:var(--gold)}
+  .option-toggle{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .option-toggle input[type="checkbox"]{width:20px;height:20px;accent-color:var(--gold);cursor:pointer}
+  .option-card select{
+    width:100%;background:#0e1726;color:var(--txt);border:1px solid var(--line);
+    padding:8px 10px;border-radius:7px;font-size:.8rem;font-weight:600;outline:none;cursor:pointer;
+  }
+  .option-card select:focus{border-color:var(--gold)}
+  .setup-start{width:100%;padding:18px;font-size:1.05rem;margin-top:8px}
+
+  /* RETENTION */
+  .retention-panel{
+    background:var(--panel-2);border-radius:14px;padding:16px;border:1px solid var(--line);
+  }
+  .retention-team-label{
+    display:flex;align-items:center;gap:10px;margin-bottom:12px;
+    padding-bottom:12px;border-bottom:1px solid var(--line);
+  }
+  .retention-team-label .tb{
+    width:36px;height:36px;border-radius:9px;display:grid;place-items:center;
+    font-size:.7rem;font-weight:900;color:#0b0f16;
+  }
+  .retention-team-label h4{font-size:.9rem;font-weight:800}
+  .retention-team-label p{font-size:.7rem;color:var(--muted);margin-top:1px}
+  .retention-summary{display:flex;gap:10px;flex-wrap:wrap;font-size:.74rem;font-weight:700;margin-bottom:12px}
+  .retention-summary .pill{
+    padding:5px 11px;border-radius:8px;background:#0e1726;
+    border:1px solid var(--line);color:var(--muted);
+  }
+  .retention-summary .pill b{color:var(--gold);font-size:.8rem}
+  .retention-summary .pill.ok{border-color:rgba(46,224,138,.3)}
+  .retention-summary .pill.warn{border-color:rgba(255,93,108,.3)}
+  .retention-summary .pill.ok b{color:var(--green)}
+  .retention-summary .pill.warn b{color:var(--red)}
+  .retention-player-grid{
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:7px;
+    max-height:360px;overflow-y:auto;padding-right:4px;
+  }
+  .retention-player-grid::-webkit-scrollbar{width:5px}
+  .retention-player-grid::-webkit-scrollbar-thumb{background:#2a3b5e;border-radius:4px}
+  .rp-card{
+    display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:8px;
+    background:#0e1726;border:1px solid var(--line);cursor:pointer;transition:.15s;
+    user-select:none;
+  }
+  .rp-card:hover{background:#16223a;border-color:#3a4d78}
+  .rp-card.selected{border-color:var(--gold);background:rgba(255,201,77,.06)}
+  .rp-card.selected .rp-check{background:var(--gold);border-color:var(--gold);color:#241a00}
+  .rp-card.disabled{opacity:.35;cursor:not-allowed}
+  .rp-check{
+    width:20px;height:20px;flex:0 0 20px;border-radius:5px;
+    border:2px solid #2a3b5e;display:grid;place-items:center;
+    font-size:.7rem;font-weight:900;transition:.15s;
+  }
+  .rp-card.selected .rp-check::before{content:'✓'}
+  .rp-info{flex:1;min-width:0}
+  .rp-name{font-size:.74rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rp-meta{font-size:.6rem;color:var(--muted);margin-top:1px;
+    display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .rp-tag{font-size:.52rem;font-weight:800;padding:1px 5px;border-radius:3px;
+    letter-spacing:.04em;text-transform:uppercase}
+  .rp-tag.os{color:var(--overseas);border:1px solid rgba(255,154,61,.3)}
+  .rp-tag.uncapped{color:var(--blue);border:1px solid rgba(79,140,255,.3)}
+  .rp-tag.capped{color:var(--muted);border:1px solid #2a3b5e}
+  .rp-price{font-size:.65rem;font-weight:800;color:var(--gold);
+    font-variant-numeric:tabular-nums;white-space:nowrap}
+  .retention-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+
+  /* MAIN */
+  .main-app.hidden{display:none}
+  .topbar{
+    max-width:1760px;margin:0 auto 14px;
+    display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+    padding:14px 20px;background:linear-gradient(135deg,#13203a,#0d1524);
+    border:1px solid var(--line);border-radius:16px;
+  }
+  .brand{display:flex;align-items:center;gap:14px}
+  .logo{
+    width:46px;height:46px;border-radius:12px;display:grid;place-items:center;
+    font-size:24px;background:linear-gradient(135deg,#ffc94d,#ff8a3d);
+    box-shadow:0 0 26px rgba(255,180,70,.35);
+  }
+  .brand h1{font-size:1.15rem;letter-spacing:.14em;font-weight:800}
+  .brand h1 .tag{
+    font-size:.58rem;letter-spacing:.1em;vertical-align:middle;
+    background:var(--gold);color:#241a00;padding:3px 7px;border-radius:5px;
+    margin-left:8px;font-weight:800;
+  }
+  .brand p{font-size:.75rem;color:var(--muted);margin-top:2px;letter-spacing:.04em}
+  .topbar-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .btn{
+    font-family:inherit;font-weight:800;font-size:.8rem;letter-spacing:.06em;
+    border:none;border-radius:9px;padding:10px 16px;cursor:pointer;
+    transition:transform .12s ease, box-shadow .2s, filter .2s, opacity .2s;text-transform:uppercase;
+  }
+  .btn:active{transform:scale(.97)}
+  .btn.primary{background:linear-gradient(135deg,#ffc94d,#ff9a2e);color:#231800;
+                box-shadow:0 6px 22px rgba(255,170,50,.32)}
+  .btn.primary:hover{filter:brightness(1.08)}
+  .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--muted)}
+  .btn.ghost:hover{color:var(--txt);border-color:#3a4d78}
+  .btn.warn{background:linear-gradient(135deg,#ffc94d,#f59e0b);color:#2a1600}
+  .btn.warn.resume-mode{background:linear-gradient(135deg,#2ee08a,#12b76a);color:#04180e}
+  .btn.danger{background:linear-gradient(135deg,#ff5d6c,#dc2626);color:#fff}
+  .btn:disabled{opacity:.32;cursor:not-allowed;box-shadow:none;filter:grayscale(.6)}
+  .btn.small{padding:6px 12px;font-size:.7rem;letter-spacing:.04em}
+  .btn.rtm{background:linear-gradient(135deg,#c084fc,#a855f7);color:#1a052e}
+  .btn.skip{background:#1c2942;color:var(--muted);border:1px solid var(--line)}
+  .btn.skip:hover:not(:disabled){color:var(--txt);border-color:#3a4d78}
+  .tabs{
+    max-width:1760px;margin:0 auto 14px;display:flex;gap:6px;flex-wrap:wrap;
+    background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px;
+  }
+  .tab{
+    flex:1;min-width:140px;padding:10px 18px;border-radius:8px;background:transparent;
+    border:none;color:var(--muted);font-family:inherit;font-weight:800;font-size:.78rem;
+    letter-spacing:.08em;text-transform:uppercase;cursor:pointer;transition:.18s;
+  }
+  .tab.active{background:var(--panel-2);color:var(--gold);box-shadow:0 0 0 1px #2a3b5e}
+  .tab:hover:not(.active){color:var(--txt)}
+  .layout{
+    max-width:1760px;margin:0 auto;display:grid;
+    grid-template-columns:304px minmax(0,1fr) 336px;gap:14px;align-items:start;
+  }
+  .panel{
+    background:linear-gradient(180deg,#111a2b,#0d1523);
+    border:1px solid var(--line);border-radius:16px;padding:14px;
+  }
+  .panel-title{
+    font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--muted);font-weight:800;margin-bottom:12px;
+    display:flex;justify-content:space-between;align-items:center;
+  }
+  .panel-title span{color:var(--gold);letter-spacing:.04em}
+  .team-list{display:flex;flex-direction:column;gap:7px;max-height:calc(100vh - 210px);overflow:auto}
+  .team-list::-webkit-scrollbar{width:5px}
+  .team-list::-webkit-scrollbar-thumb{background:#2a3b5e;border-radius:4px}
+  .team-row{
+    display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:11px;
+    background:var(--panel-2);border:1px solid transparent;transition:.18s;
+  }
+  .team-row.human{border-color:#3d5a99;background:#152140}
+  .team-row.leading{border-color:var(--gold);
+    box-shadow:0 0 0 1px rgba(255,201,77,.35), 0 0 22px rgba(255,201,77,.14)}
+  .team-row.full{opacity:.55}
+  .team-badge{
+    width:34px;height:34px;flex:0 0 34px;border-radius:9px;display:grid;place-items:center;
+    font-size:.66rem;font-weight:900;color:#0b0f16;letter-spacing:.02em;
+  }
+  .team-info{flex:1;min-width:0}
+  .team-name{font-size:.78rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .team-meta{font-size:.66rem;color:var(--muted);margin-top:1px;font-variant-numeric:tabular-nums}
+  .purse-bar{height:3px;border-radius:2px;background:#22314f;margin-top:5px;overflow:hidden}
+  .purse-bar i{display:block;height:100%;border-radius:2px;
+               background:linear-gradient(90deg,#2ee08a,#5ee6b0);transition:width .4s}
+  .purse-bar.low i{background:linear-gradient(90deg,#ff5d6c,#ff9a6c)}
+  .stage{position:relative;overflow:hidden;padding:16px;min-height:700px;
+         display:flex;flex-direction:column;gap:12px}
+  .stage-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  .progress-line{display:flex;justify-content:space-between;font-size:.7rem;
+                 color:var(--muted);letter-spacing:.08em;text-transform:uppercase;
+                 font-weight:700;flex:1;min-width:0;gap:12px}
+  .progress-line.paused{color:var(--gold)}
+  .skip-controls{display:flex;gap:6px;flex-shrink:0}
+  .player-card{
+    background:linear-gradient(135deg,#182741,#101a2c);border:1px solid var(--line);
+    border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:14px;
+  }
+  .pc-top{display:flex;align-items:center;gap:16px}
+  .avatar{
+    width:60px;height:60px;flex:0 0 60px;border-radius:50%;display:grid;place-items:center;
+    font-size:1.25rem;font-weight:900;color:#0a1120;
+    background:linear-gradient(135deg,#ffc94d,#ff7b3d);
+    box-shadow:0 0 30px rgba(255,170,60,.3);
+  }
+  .pc-top h2{font-size:1.4rem;font-weight:800;letter-spacing:.01em;line-height:1.2}
+  .badges{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+  .badge{font-size:.62rem;font-weight:800;letter-spacing:.08em;
+         padding:3px 8px;border-radius:6px;text-transform:uppercase}
+  .badge.role{background:rgba(79,140,255,.16);color:#7fb0ff;border:1px solid rgba(79,140,255,.3)}
+  .badge.country{background:rgba(46,224,138,.14);color:#4fe6a2;border:1px solid rgba(46,224,138,.28)}
+  .badge.rating{background:rgba(255,201,77,.14);color:var(--gold);border:1px solid rgba(255,201,77,.3)}
+  .badge.set{background:rgba(192,132,252,.14);color:var(--rtm);border:1px solid rgba(192,132,252,.3)}
+  .pc-base{display:flex;justify-content:space-between;align-items:center;
+           border-top:1px dashed #24324f;padding-top:12px}
+  .pc-base span{font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;
+                color:var(--muted);font-weight:700}
+  .pc-base strong{font-size:1.1rem;color:#cfe0ff;font-variant-numeric:tabular-nums}
+  .bid-arena{
+    flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:6px;padding:18px 10px;border-radius:16px;
+    background:radial-gradient(circle at 50% 40%, rgba(255,201,77,.09), transparent 65%);
+    border:1px solid var(--line);
+  }
+  .bid-label{font-size:.68rem;letter-spacing:.22em;text-transform:uppercase;
+             color:var(--muted);font-weight:800}
+  .bid-amount{
+    font-size:clamp(2.2rem,5vw,3.2rem);font-weight:900;color:var(--gold);
+    text-shadow:0 0 34px rgba(255,201,77,.4);font-variant-numeric:tabular-nums;
+    letter-spacing:-.01em;line-height:1.05;
+  }
+  .bid-team{display:flex;align-items:center;gap:8px;font-size:.86rem;font-weight:700;
+            color:var(--muted);min-height:22px}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--muted)}
+  .next-up{
+    font-size:.72rem;color:var(--muted);text-align:center;letter-spacing:.08em;
+    text-transform:uppercase;font-weight:700;min-height:20px;
+    padding:6px 12px;background:#0e1726;border-radius:8px;border:1px solid #1c2942;
+  }
+  .next-up b{color:var(--gold);font-weight:800}
+  .timer-wrap{display:flex;align-items:center;gap:12px}
+  .timer-bar{flex:1;height:6px;border-radius:4px;background:#1c2942;overflow:hidden}
+  .timer-bar i{display:block;height:100%;width:100%;border-radius:4px;
+               background:linear-gradient(90deg,#2ee08a,#ffc94d);transition:width .1s linear}
+  .timer-bar.danger i{background:linear-gradient(90deg,#ff5d6c,#ff9a3d)}
+  .timer-text{font-size:.75rem;font-weight:800;color:var(--muted);
+              font-variant-numeric:tabular-nums;min-width:44px;text-align:right}
+  .controls{display:flex;flex-direction:column;gap:10px}
+  .single-bid{display:flex;gap:10px;flex-wrap:wrap}
+  .btn.bid{
+    flex:1;padding:15px;font-size:.95rem;
+    background:linear-gradient(135deg,#2ee08a,#12b76a);color:#04180e;
+    box-shadow:0 8px 28px rgba(46,224,138,.3);min-width:200px;
+  }
+  .btn.bid:hover:not(:disabled){filter:brightness(1.08)}
+  .btn.bid.is-leader{background:linear-gradient(135deg,#3b4d75,#2a3a5c);color:#9fb3d6;box-shadow:none}
+  .btn.bid.overseas-block{background:linear-gradient(135deg,#ff9a3d,#d97706);color:#2a1600}
+  .btn.bid.paused-state{background:linear-gradient(135deg,#3b4d75,#2a3a5c);
+                        color:var(--gold);box-shadow:none}
+  .multi-bid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
+  .multi-bid .btn.bid{
+    padding:12px 10px;font-size:.78rem;min-width:0;
+    display:flex;flex-direction:column;gap:2px;align-items:center;
+    box-shadow:none;background:#16223a;color:var(--txt);border:1px solid var(--line);
+    text-transform:none;letter-spacing:.02em;
+  }
+  .multi-bid .btn.bid:hover:not(:disabled){
+    background:linear-gradient(135deg,#2ee08a,#12b76a);color:#04180e;filter:brightness(1.05)}
+  .multi-bid .btn.bid .team-tag{
+    font-size:.62rem;font-weight:900;letter-spacing:.08em;text-transform:uppercase;opacity:.85;
+  }
+  .multi-bid .btn.bid .bid-amt{font-size:.9rem;font-weight:900;color:var(--gold)}
+  .multi-bid .btn.bid:hover:not(:disabled) .bid-amt{color:#04180e}
+  .multi-bid .btn.bid:disabled{opacity:.35}
+  .multi-bid .btn.bid.leading{
+    border-color:var(--gold);background:rgba(255,201,77,.08);opacity:1;
+  }
+  .multi-bid .btn.bid.leading .bid-amt{color:var(--gold);font-size:.72rem}
+  .squad-meta{display:flex;justify-content:space-between;font-size:.72rem;
+              color:var(--muted);margin-bottom:6px;font-weight:700}
+  .squad-viewer{
+    background:#0e1726;border:1px solid var(--line);border-radius:8px;
+    padding:6px 10px;margin-bottom:10px;display:flex;align-items:center;gap:8px;
+  }
+  .squad-viewer label{font-size:.62rem;color:var(--muted);font-weight:800;
+                      letter-spacing:.08em;text-transform:uppercase}
+  .squad-viewer select{
+    flex:1;background:var(--panel-2);color:var(--txt);border:1px solid var(--line);
+    padding:5px 8px;border-radius:6px;font-size:.72rem;font-weight:600;
+    outline:none;cursor:pointer;
+  }
+  .squad-viewer select:focus{border-color:var(--gold)}
+  .squad-constraints{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+  .constraint{font-size:.6rem;font-weight:800;letter-spacing:.06em;padding:3px 8px;
+              border-radius:5px;background:#16223a;color:var(--muted);border:1px solid var(--line)}
+  .constraint.ok{color:var(--green);border-color:rgba(46,224,138,.3)}
+  .constraint.bad{color:var(--red);border-color:rgba(255,93,108,.3)}
+  .squad-list{display:flex;flex-direction:column;gap:5px;max-height:calc(100vh - 440px);overflow:auto}
+  .squad-list::-webkit-scrollbar{width:5px}
+  .squad-list::-webkit-scrollbar-thumb{background:#2a3b5e;border-radius:4px}
+  .squad-group{font-size:.62rem;letter-spacing:.14em;color:#5f7396;
+               text-transform:uppercase;font-weight:800;margin:8px 0 3px}
+  .squad-item{display:flex;justify-content:space-between;align-items:center;gap:8px;
+              background:var(--panel-2);border-radius:8px;padding:7px 10px;font-size:.76rem}
+  .squad-item .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+  .squad-item .pr{color:var(--gold);font-weight:800;font-variant-numeric:tabular-nums;font-size:.72rem}
+  .squad-item .ov{font-size:.55rem;color:var(--overseas);font-weight:800;letter-spacing:.08em}
+  .squad-item .rtm-tag{font-size:.55rem;color:var(--rtm);font-weight:800;letter-spacing:.08em}
+  .empty{color:#4d5f80;font-size:.76rem;text-align:center;padding:26px 8px;font-style:italic}
+  .log{display:flex;flex-direction:column;gap:4px;max-height:96px;overflow:hidden;font-size:.72rem}
+  .log-item{padding:5px 10px;border-radius:7px;background:#0e1726;
+            border-left:3px solid #2a3b5e;color:var(--muted)}
+  .log-item.sold{border-left-color:var(--green);color:#9fe8c4}
+  .log-item.unsold{border-left-color:var(--red);color:#ffa9b1}
+  .log-item.rtm{border-left-color:var(--rtm);color:#e9d5ff}
+  #flash{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;
+         align-items:center;justify-content:center;gap:8px;text-align:center;
+         background:rgba(6,10,18,.86);backdrop-filter:blur(4px);opacity:0;
+         pointer-events:none;transition:opacity .22s}
+  #flash.show{opacity:1}
+  #flash h2{font-size:clamp(2.2rem,7vw,4.2rem);font-weight:900;letter-spacing:.12em}
+  #flash h2.sold{color:var(--green);text-shadow:0 0 50px rgba(46,224,138,.55)}
+  #flash h2.unsold{color:var(--red);text-shadow:0 0 50px rgba(255,93,108,.5)}
+  #flash h2.rtm{color:var(--rtm);text-shadow:0 0 50px rgba(192,132,252,.5)}
+  #flash h2.skipped{color:var(--muted);text-shadow:0 0 30px rgba(129,147,179,.4)}
+  #flash p{color:#b8c8e4;font-size:1rem;font-weight:600}
+  #flash p b{color:var(--gold)}
+  .teams-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));
+              gap:14px;max-width:1760px;margin:0 auto}
+  .team-card{background:linear-gradient(180deg,#111a2b,#0d1523);
+             border:1px solid var(--line);border-radius:16px;padding:16px;
+             display:flex;flex-direction:column;gap:10px}
+  .team-card-header{display:flex;align-items:center;gap:12px}
+  .team-card-header .tb{width:42px;height:42px;border-radius:11px;display:grid;
+                        place-items:center;font-size:.8rem;font-weight:900;color:#0b0f16}
+  .team-card-header h3{font-size:.95rem;font-weight:800}
+  .team-card-header .sub{font-size:.7rem;color:var(--muted)}
+  .stat-row{display:flex;justify-content:space-between;font-size:.78rem;
+            padding:4px 0;border-bottom:1px solid #1c2942}
+  .stat-row:last-child{border-bottom:none}
+  .stat-row span{color:var(--muted)}
+  .stat-row strong{font-variant-numeric:tabular-nums}
+  .stat-row .ok{color:var(--green)}
+  .stat-row .warn{color:var(--red)}
+  .needs{background:#0e1726;border-radius:9px;padding:9px 12px;font-size:.73rem;
+         color:#9fb3d6;line-height:1.5;border-left:3px solid var(--gold)}
+  .needs b{color:var(--gold)}
+  .player-table-wrap{max-width:1760px;margin:0 auto;overflow:auto}
+  table.player-table{width:100%;border-collapse:collapse;font-size:.8rem}
+  table.player-table th{text-align:left;padding:10px 12px;font-size:.65rem;
+    letter-spacing:.1em;text-transform:uppercase;color:var(--muted);
+    border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel)}
+  table.player-table td{padding:9px 12px;border-bottom:1px solid #1c2942;vertical-align:middle}
+  table.player-table tr:hover td{background:#16223a}
+  .status-available{color:var(--blue);font-weight:700}
+  .status-sold{color:var(--green);font-weight:700}
+  .status-unsold{color:var(--red);font-weight:700}
+  .status-bidding{color:var(--gold);font-weight:700}
+  .modal-overlay{position:fixed;inset:0;z-index:150;background:rgba(4,8,16,.85);
+    backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:20px}
+  .modal-overlay.open{display:flex}
+  .modal{background:var(--panel);border:1px solid var(--line);border-radius:18px;
+         max-width:720px;width:100%;max-height:85vh;overflow:auto;padding:20px}
+  .modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+  .modal-header h3{font-size:1.1rem}
+  .modal-close{background:transparent;border:none;color:var(--muted);font-size:1.4rem;
+               cursor:pointer;padding:4px 10px;border-radius:6px}
+  .modal-close:hover{background:var(--panel-2);color:var(--txt)}
+  .squad-table{width:100%;border-collapse:collapse;font-size:.8rem}
+  .squad-table th{text-align:left;padding:8px;color:var(--muted);font-size:.62rem;
+                  text-transform:uppercase;letter-spacing:.08em;border-bottom:1px solid var(--line)}
+  .squad-table td{padding:7px 8px;border-bottom:1px solid #1c2942}
+  .squad-table .price{color:var(--gold);font-weight:700;font-variant-numeric:tabular-nums}
+  .winner-overlay{position:fixed;inset:0;z-index:200;display:none;
+    background:radial-gradient(ellipse at center, rgba(255,201,77,.15), rgba(5,8,16,.98) 60%);
+    overflow-y:auto;padding:30px 20px;align-items:flex-start;justify-content:center}
+  .winner-overlay.show{display:flex}
+  .winner-content{max-width:920px;width:100%;text-align:center;margin:auto}
+  .winner-trophy{font-size:5rem;line-height:1;animation:trophyPulse 2s ease-in-out infinite;
+                 filter:drop-shadow(0 0 40px rgba(255,201,77,.6))}
+  @keyframes trophyPulse{0%,100%{transform:scale(1) rotate(-3deg)}
+                        50%{transform:scale(1.08) rotate(3deg)}}
+  .winner-label{font-size:.72rem;letter-spacing:.35em;color:var(--muted);
+                font-weight:800;margin-top:24px;text-transform:uppercase}
+  .winner-name{font-size:clamp(2rem,5.5vw,3.2rem);color:var(--gold);font-weight:900;
+               letter-spacing:.06em;margin-top:10px;text-shadow:0 0 50px rgba(255,201,77,.6)}
+  .winner-sub{color:var(--muted);margin-top:6px;font-size:.9rem}
+  .winner-stats{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin:30px 0 24px}
+  .winner-stat{background:rgba(22,34,58,.8);border:1px solid var(--line);
+               border-radius:12px;padding:14px 22px;min-width:130px}
+  .winner-stat-label{font-size:.62rem;letter-spacing:.14em;color:var(--muted);
+                     text-transform:uppercase;font-weight:800}
+  .winner-stat-value{font-size:1.3rem;font-weight:900;color:var(--txt);margin-top:6px;
+                     font-variant-numeric:tabular-nums}
+  .winner-stat-value.gold{color:var(--gold)}
+  .standings-title{font-size:.8rem;letter-spacing:.18em;color:var(--muted);
+    text-transform:uppercase;font-weight:800;margin:30px 0 16px;
+    display:flex;align-items:center;gap:12px}
+  .standings-title::before,.standings-title::after{content:'';flex:1;height:1px;background:var(--line)}
+  .standings{display:flex;flex-direction:column;gap:7px;text-align:left}
+  .standing-row{display:flex;align-items:center;gap:14px;padding:12px 16px;
+    background:rgba(22,34,58,.6);border:1px solid var(--line);border-radius:11px;transition:.2s}
+  .standing-row.winner{border-color:var(--gold);
+    background:linear-gradient(90deg, rgba(255,201,77,.12), rgba(22,34,58,.8));
+    box-shadow:0 0 0 1px rgba(255,201,77,.25), 0 6px 24px rgba(255,201,77,.1)}
+  .standing-rank{font-size:1.1rem;font-weight:900;color:var(--muted);min-width:32px;text-align:center}
+  .standing-row.winner .standing-rank{color:var(--gold)}
+  .standing-badge{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;
+                  font-size:.62rem;font-weight:900;color:#0b0f16;flex:0 0 32px}
+  .standing-name{font-size:.85rem;font-weight:700}
+  .standing-detail{font-size:.7rem;color:var(--muted);margin-top:2px}
+  .standing-score{font-size:1rem;font-weight:900;color:var(--gold);
+                  font-variant-numeric:tabular-nums;min-width:60px;text-align:right}
+  .win-btn{margin-top:30px}
+  .hidden{display:none !important}
+
+  /* RTM pulse animation */
+  @keyframes rtmPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(192,132,252,.7); }
+    50%      { box-shadow: 0 0 0 10px rgba(192,132,252,0); }
+  }
+  .btn.rtm.rtm-pulse {
+    animation: rtmPulse 1.4s ease-in-out infinite;
+    background: linear-gradient(135deg, #c084fc, #a855f7);
+    color: #1a052e;
+    font-size: .9rem;
+  }
+
+  @media (max-width:1320px){
+    .layout{grid-template-columns:1fr}
+    .team-list,.squad-list{max-height:340px}
+    .stage{min-height:auto}
+    .mode-cards{grid-template-columns:1fr}
+    .setup-container{padding:22px 18px}
+    .retention-player-grid{max-height:260px}
+  }
+</style>
+<link rel="stylesheet" href="responsive.css">
+</head>
+<body>
+
+<!-- SETUP SCREEN -->
+<div class="setup-screen" id="setupScreen">
+  <div class="setup-container">
+    <div class="setup-header">
+      <div class="setup-logo">🏏</div>
+      <h1>IPL MOCK AUCTION</h1>
+      <p>Configure your auction experience before the hammer falls</p>
+    </div>
+
+    <div class="setup-section">
+      <h2>1. Auction Type</h2>
+      <div class="mode-cards" id="modeCards">
+        <div class="mode-card selected" data-mode="mega">
+          <div class="mode-icon">🌟</div>
+          <h3>Mega Auction</h3>
+          <p>Full reset. Retain up to 6 players (max 5 capped + 2 uncapped), then bid for the rest.</p>
+          <div class="mode-detail">₹120 Cr purse · RTM cards for unfilled slots</div>
+        </div>
+        <div class="mode-card" data-mode="mini">
+          <div class="mode-icon">⚡</div>
+          <h3>Mini Auction</h3>
+          <p>Keep your squad intact. Retain as many as you like, release the rest into the auction pool.</p>
+          <div class="mode-detail">No RTM · Squad max 25 · ₹120 Cr salary cap</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="setup-section">
+      <h2>2. Control Mode</h2>
+      <div class="mode-cards" id="controlCards">
+        <div class="mode-card selected" data-control="solo">
+          <div class="mode-icon">🤖</div>
+          <h3>vs AI</h3>
+          <p>You bid against 9 AI opponents. Perfect for solo practice.</p>
+        </div>
+        <div class="mode-card" data-control="friends">
+          <div class="mode-icon">👥</div>
+          <h3>With Friends</h3>
+          <p>Multiple humans share this screen. Mark teams as human on the team grid below.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="setup-section">
+      <h2>3. Teams <span id="teamGridHint" style="color:var(--muted);font-size:.65rem;letter-spacing:0;text-transform:none;font-weight:500;margin-left:8px"></span></h2>
+      <div class="team-select-grid" id="teamSelectGrid"></div>
+    </div>
+
+    <div class="setup-section">
+      <h2>4. Retention Selection <span id="retentionHint" style="color:var(--muted);font-size:.65rem;letter-spacing:0;text-transform:none;font-weight:500;margin-left:8px"></span></h2>
+      <div class="retention-panel" id="retentionPanel">
+        <div id="retentionContent"></div>
+      </div>
+    </div>
+
+    <div class="setup-section">
+      <h2>5. Auction Settings</h2>
+      <div class="setup-options">
+        <div class="option-card">
+          <label>Bid Timer</label>
+          <input type="range" id="setupTimer" min="5" max="20" value="10" step="1">
+          <div class="value"><span id="setupTimerVal">10</span>s <span style="color:var(--muted);font-size:.72rem;font-weight:400">(+5s on bid)</span></div>
+        </div>
+        <div class="option-card">
+          <label>AI Aggression</label>
+          <input type="range" id="setupAggro" min="0" max="100" value="55" step="5">
+          <div class="value"><span id="setupAggroVal">55</span>%</div>
+        </div>
+        <div class="option-card">
+          <label>AI Reaction Speed</label>
+          <select id="setupSpeed">
+            <option value="slow">🐢 Slow (2-3s)</option>
+            <option value="normal" selected>⚡ Normal (0.6-1.5s)</option>
+            <option value="fast">🚀 Fast (0.3-0.8s)</option>
+            <option value="instant">⚡⚡ Instant (0.1-0.3s)</option>
+          </select>
+        </div>
+        <div class="option-card">
+          <label>Player Order within Set</label>
+          <select id="setupOrder">
+            <option value="shuffle" selected>🔀 Shuffle</option>
+            <option value="rating">⭐ By Rating (High→Low)</option>
+            <option value="base">💰 By Base Price (High→Low)</option>
+            <option value="name">🔤 Alphabetical</option>
+          </select>
+        </div>
+        <div class="option-card">
+          <label>Skip Controls</label>
+          <div class="option-toggle">
+            <span style="font-size:.75rem;color:var(--muted)">Enable Hammer / Hammer & Skip Set</span>
+            <input type="checkbox" id="setupSkips" checked>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn primary setup-start" id="setupStartBtn">🚀 Start Auction</button>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div class="main-app hidden" id="mainApp">
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">🏏</div>
+      <div>
+        <h1>IPL MOCK AUCTION<span class="tag" id="modeTag">MEGA</span></h1>
+        <p id="headerSub">—</p>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <button class="btn warn" id="pauseBtn" disabled>⏸ Pause</button>
+      <button class="btn danger" id="stopBtn" disabled>⏹ Stop</button>
+      <button class="btn ghost" id="restartBtn">🔄 Restart</button>
+      <button class="btn ghost" id="backToSetupBtn">⚙ Setup</button>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="auction">Live Auction</button>
+    <button class="tab" data-tab="teams">Teams Overview</button>
+    <button class="tab" data-tab="players">Player Pool</button>
+  </div>
+
+  <div id="tab-auction" class="layout">
+    <aside class="panel">
+      <div class="panel-title">Teams <span id="teamsSub">—</span></div>
+      <div class="team-list" id="teamList"></div>
+    </aside>
+
+    <main class="panel stage" id="stage">
+      <div class="stage-top">
+        <div class="progress-line" id="progressLine">
+          <span id="progressText">Auction not started</span>
+          <span id="poolText">—</span>
+        </div>
+        <div class="skip-controls">
+          <button class="btn skip small" id="skipPlayerBtn" disabled title="Hammer the current player to the highest bidder at their last bid price">🔨 Hammer Now</button>
+          <button class="btn skip small" id="skipSetBtn" disabled title="Hammer the current player, then mark the rest of the set unsold">⏩ Hammer & Skip Set</button>
+        </div>
+      </div>
+
+      <div class="player-card">
+        <div class="pc-top">
+          <div class="avatar" id="pAvatar">—</div>
+          <div style="min-width:0">
+            <h2 id="pName">Waiting for auction to start…</h2>
+            <div class="badges">
+              <span class="badge role" id="pRole">—</span>
+              <span class="badge country" id="pCountry">—</span>
+              <span class="badge rating" id="pRating">★ —</span>
+              <span class="badge set" id="pSet">—</span>
+            </div>
+          </div>
+        </div>
+        <div class="pc-base">
+          <span>Base Price</span>
+          <strong id="pBase">—</strong>
+        </div>
+      </div>
+
+      <div class="bid-arena">
+        <div class="bid-label">Current Bid</div>
+        <div class="bid-amount" id="bidAmount">—</div>
+        <div class="bid-team" id="bidTeam"><span class="dot"></span> No bids yet</div>
+      </div>
+
+      <div class="next-up" id="nextUp">—</div>
+
+      <div class="timer-wrap">
+        <div class="timer-bar" id="timerBar"><i id="timerFill"></i></div>
+        <div class="timer-text" id="timerText">10.0s</div>
+      </div>
+
+      <div class="controls">
+        <div class="single-bid" id="singleBid">
+          <button class="btn bid" id="bidBtn" disabled>BID</button>
+          <button class="btn rtm hidden" id="rtmBtn">USE RTM</button>
+        </div>
+        <div class="multi-bid hidden" id="multiBid"></div>
+      </div>
+
+      <div class="log" id="log"></div>
+
+      <div id="flash">
+        <h2 id="flashTitle">SOLD</h2>
+        <p id="flashSub"></p>
+      </div>
+    </main>
+
+    <aside class="panel">
+      <div class="panel-title">Squad <span id="squadSub">—</span></div>
+      <div class="squad-viewer">
+        <label>View:</label>
+        <select id="squadViewerSelect"></select>
+      </div>
+      <div class="squad-meta">
+        <span id="squadPurse">Purse: ₹—</span>
+        <span id="squadCount">0 / 25</span>
+      </div>
+      <div class="squad-constraints" id="squadConstraints"></div>
+      <div id="rtmIndicator" style="margin-bottom:10px"></div>
+      <div class="squad-list" id="squadList">
+        <div class="empty">No players purchased yet</div>
+      </div>
+    </aside>
+  </div>
+
+  <div id="tab-teams" class="hidden">
+    <div class="teams-grid" id="teamsGrid"></div>
+  </div>
+
+  <div id="tab-players" class="hidden">
+    <div class="panel" style="max-width:1760px;margin:0 auto;">
+      <div class="panel-title">Full Player Pool <span id="playerPoolSub">—</span></div>
+      <div class="player-table-wrap">
+        <table class="player-table">
+          <thead>
+            <tr>
+              <th>#</th><th>Player</th><th>Role</th><th>Country</th><th>Set</th>
+              <th>Base</th><th>Rating</th><th>Status</th><th>Sold To</th><th>Price</th>
+            </tr>
+          </thead>
+          <tbody id="playerPoolBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="squadModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modalTitle">Squad</h3>
+      <button class="modal-close" onclick="closeSquadModal()">&times;</button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<div class="winner-overlay" id="winnerOverlay">
+  <div class="winner-content">
+    <div class="winner-trophy">🏆</div>
+    <div class="winner-label">Champion of the Auction</div>
+    <div class="winner-name" id="winnerName">—</div>
+    <div class="winner-sub" id="winnerSub"></div>
+    <div class="winner-stats" id="winnerStats"></div>
+    <div class="standings-title">Final Standings</div>
+    <div class="standings" id="standings"></div>
+    <button class="btn primary win-btn" onclick="backToSetup()">🔁 New Auction</button>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   DATA
+   ========================================================= */
+const PURSE_START = 12000;
+const MAX_SQUAD = 25, MIN_SQUAD = 18, MAX_OVERSEAS = 8;
+
+const TEAMS_DATA = [
+  { id:'MI', name:'Mumbai Indians', short:'MI', color:'#4f9dff' },
+  { id:'CSK', name:'Chennai Super Kings', short:'CSK', color:'#f5d33a' },
+  { id:'RCB', name:'Royal Challengers', short:'RCB', color:'#f0524f' },
+  { id:'KKR', name:'Kolkata Knight Riders', short:'KKR', color:'#a97bff' },
+  { id:'DC', name:'Delhi Capitals', short:'DC', color:'#5b8cff' },
+  { id:'SRH', name:'Sunrisers Hyderabad', short:'SRH', color:'#ff9a3d' },
+  { id:'RR', name:'Rajasthan Royals', short:'RR', color:'#ff6fb1' },
+  { id:'PBKS', name:'Punjab Kings', short:'PBKS', color:'#ff5a5a' },
+  { id:'GT', name:'Gujarat Titans', short:'GT', color:'#3ee0c4' },
+  { id:'LSG', name:'Lucknow Super Giants', short:'LSG', color:'#43c9e8' }
+];
+
+const RETAINED = {
+  MI:[
+    {name:'Rohit Sharma',role:'BAT',country:'IND',price:1630},
+    {name:'Suryakumar Yadav',role:'BAT',country:'IND',price:1635},
+    {name:'Tilak Varma',role:'BAT',country:'IND',price:800},
+    {name:'Naman Dhir',role:'BAT',country:'IND',price:525,uncapped:true},
+    {name:'Hardik Pandya',role:'ALL',country:'IND',price:1635},
+    {name:'Will Jacks',role:'ALL',country:'ENG',price:525},
+    {name:'Mitchell Santner',role:'ALL',country:'NZ',price:200},
+    {name:'Corbin Bosch',role:'ALL',country:'SA',price:75,uncapped:true},
+    {name:'Jasprit Bumrah',role:'BOWL',country:'IND',price:1800},
+    {name:'Trent Boult',role:'BOWL',country:'NZ',price:1250},
+    {name:'Deepak Chahar',role:'BOWL',country:'IND',price:925},
+    {name:'Allah Ghazanfar',role:'BOWL',country:'AFG',price:480,uncapped:true},
+    {name:'Mayank Markande',role:'BOWL',country:'IND',price:30,uncapped:true},
+    {name:'Robin Minz',role:'WK',country:'IND',price:65,uncapped:true},
+    {name:'Ryan Rickelton',role:'WK',country:'SA',price:100,uncapped:true},
+    {name:'Sherfane Rutherford',role:'BAT',country:'WI',price:260},
+    {name:'Shardul Thakur',role:'ALL',country:'IND',price:200},
+    {name:'Ashwani Kumar',role:'BOWL',country:'IND',price:30,uncapped:true},
+    {name:'Raghu Sharma',role:'BOWL',country:'IND',price:30,uncapped:true},
+    {name:'Raj Angad Bawa',role:'ALL',country:'IND',price:30,uncapped:true}
+  ],
+  CSK:[
+    {name:'Ruturaj Gaikwad',role:'BAT',country:'IND',price:1800},
+    {name:'Ayush Mhatre',role:'BAT',country:'IND',price:30,uncapped:true},
+    {name:'MS Dhoni',role:'WK',country:'IND',price:400},
+    {name:'Dewald Brevis',role:'BAT',country:'SA',price:350,uncapped:true},
+    {name:'Urvil Patel',role:'WK',country:'IND',price:30,uncapped:true},
+    {name:'Shivam Dube',role:'ALL',country:'IND',price:1200},
+    {name:'Jamie Overton',role:'ALL',country:'ENG',price:150},
+    {name:'Ramakrishna Ghosh',role:'ALL',country:'IND',price:30,uncapped:true},
+    {name:'Noor Ahmad',role:'BOWL',country:'AFG',price:1000,uncapped:true},
+    {name:'Khaleel Ahmed',role:'BOWL',country:'IND',price:800},
+    {name:'Anshul Kamboj',role:'BOWL',country:'IND',price:30,uncapped:true},
+    {name:'Gurjapneet Singh',role:'BOWL',country:'IND',price:30,uncapped:true},
+    {name:'Mukesh Choudhary',role:'BOWL',country:'IND',price:30,uncapped:true},
+    {name:'Nathan Ellis',role:'BOWL',country:'AUS',price:200},
+    {name:'Shreyas Gopal',role:'BOWL',country:'IND',price:30,uncapped:true},
+    {name:'Sanju Samson',role:'WK',country:'IND',price:1400}
+  ],
+  RCB:[
+    {name:'Virat Kohli',role:'BAT',country:'IND',price:2100},
+    {name:'Rajat Patidar',role:'BAT',country:'IND',price:1100},
+    {name:'Devdutt Padikkal',role:'BAT',country:'IND',price:200,uncapped:true},
+    {name:'Tim David',role:'BAT',country:'AUS',price:300},
+    {name:'Phil Salt',role:'WK',country:'ENG',price:1150},
+    {name:'Jitesh Sharma',role:'WK',country:'IND',price:1100,uncapped:true},
+    {name:'Krunal Pandya',role:'ALL',country:'IND',price:575},
+    {name:'Jacob Bethell',role:'ALL',country:'ENG',price:260,uncapped:true},
+    {name:'Romario Shepherd',role:'ALL',country:'WI',price:150},
+    {name:'Swapnil Singh',role:'ALL',country:'IND',price:30,uncapped:true},
+    {name:'Josh Hazlewood',role:'BOWL',country:'AUS',price:1250},
+    {name:'Bhuvneshwar Kumar',role:'BOWL',country:'IND',price:1075},
+    {name:'Rasikh Dar',role:'BOWL',country:'IND',price:600,uncapped:true},
+    {name:'Yash Dayal',role:'BOWL',country:'IND',price:500,uncapped:true},
+    {name:'Suyash Sharma',role:'BOWL',country:'IND',price:260,uncapped:true},
+    {name:'Nuwan Thushara',role:'BOWL',country:'SL',price:160,uncapped:true},
+    {name:'Abhinandan Singh',role:'BOWL',country:'IND',price:30,uncapped:true}
+  ],
+  KKR:[
+    {name:'Ajinkya Rahane',role:'BAT',country:'IND',price:150},
+    {name:'Angkrish Raghuvanshi',role:'BAT',country:'IND',price:30,uncapped:true},
+    {name:'Manish Pandey',role:'BAT',country:'IND',price:30},
+    {name:'Rinku Singh',role:'BAT',country:'IND',price:1300,uncapped:true},
+    {name:'Rovman Powell',role:'BAT',country:'WI',price:150},
+    {name:'Anukul Roy',role:'ALL',country:'IND',price:30,uncapped:true},
+    {name:'Ramandeep Singh',role:'ALL',country:'IND',price:400,uncapped:true},
+    {name:'Sunil Narine',role:'ALL',country:'WI',price:1200},
+    {name:'Harshit Rana',role:'BOWL',country:'IND',price:400,uncapped:true},
+    {name:'Umran Malik',role:'BOWL',country:'IND',price:75},
+    {name:'Vaibhav Arora',role:'BOWL',country:'IND',price:30,uncapped:true},
+    {name:'Varun Chakaravarthy',role:'BOWL',country:'IND',price:1200}
+  ],
+  DC:[
+    {name:'KL Rahul',role:'WK',country:'IND',price:1400},
+    {name:'Abhishek Porel',role:'WK',country:'IND',price:30,uncapped:true},
+    {name:'Axar Patel',role:'ALL',country:'IND',price:1650},
+    {name:'Ashutosh Sharma',role:'BAT',country:'IND',price:30,uncapped:true},
+    {name:'Karun Nair',role:'BAT',country:'IND',price:50},
+    {name:'Nitish Rana',role:'BAT',country:'IND',price:200},
+    {name:'Sameer Rizvi',role:'BAT',country:'IND',price:30,uncapped:true},
+    {name:'Tristan Stubbs',role:'BAT',country:'SA',price:1000},
+    {name:'Kuldeep Yadav',role:'BOWL',country:'IND',price:1325},
+    {name:'Mitchell Starc',role:'BOWL',country:'AUS',price:2000},
+    {name:'Mukesh Kumar',role:'BOWL',country:'IND',price:30,uncapped:true},
+    {name:'T. Natarajan',role:'BOWL',country:'IND',price:30},
+    {name:'Dushmantha Chameera',role:'BOWL',country:'SL',price:75},
+    {name:'Madhav Tiwari',role:'BOWL',country:'IND',price:30,uncapped:true},
+    {name:'Vipraj Nigam',role:'BOWL',country:'IND',price:30,uncapped:true},
+    {name:'Ajay Mandal',role:'ALL',country:'IND',price:30,uncapped:true},
+    {name:'Tripurana Vijay',role:'ALL',country:'IND',price:30,uncapped:true}
+  ],
+  SRH:[
+    {name:'Abhishek Sharma',role:'ALL',country:'IND',price:1400,uncapped:true},
+    {name:'Aniket Verma',role:'BAT',country:'IND',price:30,uncapped:true},
+    {name:'Brydon Carse',role:'BOWL',country:'ENG',price:100},
+    {name:'Eshan Malinga',role:'BOWL',country:'SL',price:30,uncapped:true},
+    {name:'Harsh Dubey',role:'BOWL',country:'IND',price:30,uncapped:true},
+    {name:'Harshal Patel',role:'BOWL',country:'IND',price:800},
+    {name:'Heinrich Klaasen',role:'WK',country:'SA',price:2300},
+    {name:'Ishan Kishan',role:'WK',country:'IND',price:800},
+    {name:'Jaydev Unadkat',role:'BOWL',country:'IND',price:30},
+    {name:'Kamindu Mendis',role:'ALL',country:'SL',price:75},
+    {name:'Nitish Kumar Reddy',role:'ALL',country:'IND',price:600,uncapped:true},
+    {name:'Pat Cummins',role:'BOWL',country:'AUS',price:2050},
+    {name:'Smaran Ravichandran',role:'BAT',country:'IND',price:30,uncapped:true},
+    {name:'Travis Head',role:'BAT',country:'AUS',price:1400},
+    {name:'Zeeshan Ansari',role:'BOWL',country:'IND',price:30,uncapped:true}
+  ],
+  RR:[
+    {name:'Yashasvi Jaiswal',role:'BAT',country:'IND',price:1800},
+    {name:'Shimron Hetmyer',role:'BAT',country:'WI',price:1100},
+    {name:'Vaibhav Suryavanshi',role:'BAT',country:'IND',price:110,uncapped:true},
+    {name:'Shubham Dubey',role:'BAT',country:'IND',price:80,uncapped:true},
+    {name:'Ravindra Jadeja',role:'ALL',country:'IND',price:1400},
+    {name:'Riyan Parag',role:'ALL',country:'IND',price:1400},
+    {name:'Sam Curran',role:'ALL',country:'ENG',price:240},
+    {name:'Donovan Ferreira',role:'ALL',country:'SA',price:75,uncapped:true},
+    {name:'Yudhvir Charak',role:'ALL',country:'IND',price:35,uncapped:true},
+    {name:'Lhuan-Dre Pretorious',role:'ALL',country:'SA',price:30,uncapped:true},
+    {name:'Jofra Archer',role:'BOWL',country:'ENG',price:1250},
+    {name:'Tushar Deshpande',role:'BOWL',country:'IND',price:650,uncapped:true},
+    {name:'Sandeep Sharma',role:'BOWL',country:'IND',price:400},
+    {name:'Nandre Burger',role:'BOWL',country:'SA',price:350},
+    {name:'Kwena Maphaka',role:'BOWL',country:'SA',price:150,uncapped:true},
+    {name:'Dhruv Jurel',role:'WK',country:'IND',price:1400,uncapped:true}
+  ],
+  PBKS:[
+    {name:'Arshdeep Singh',role:'BOWL',country:'IND',price:1800},
+    {name:'Yuzvendra Chahal',role:'BOWL',country:'IND',price:1800},
+    {name:'Shreyas Iyer',role:'BAT',country:'IND',price:2675},
+    {name:'Prabhsimran Singh',role:'WK',country:'IND',price:400,uncapped:true},
+    {name:'Nehal Wadhera',role:'BAT',country:'IND',price:30,uncapped:true},
+    {name:'Shashank Singh',role:'BAT',country:'IND',price:550,uncapped:true},
+    {name:'Priyansh Arya',role:'BAT',country:'IND',price:30,uncapped:true},
+    {name:'Harnoor Pannu',role:'BAT',country:'IND',price:30,uncapped:true},
+    {name:'Pyla Avinash',role:'BAT',country:'IND',price:30,uncapped:true},
+    {name:'Vishnu Vinod',role:'WK',country:'IND',price:30,uncapped:true},
+    {name:'Musheer Khan',role:'ALL',country:'IND',price:30,uncapped:true},
+    {name:'Suryansh Shedge',role:'ALL',country:'IND',price:30,uncapped:true},
+    {name:'Harpreet Brar',role:'ALL',country:'IND',price:30,uncapped:true},
+    {name:'Marco Jansen',role:'ALL',country:'SA',price:700},
+    {name:'Marcus Stoinis',role:'ALL',country:'AUS',price:1100},
+    {name:'Azmatullah Omarzai',role:'ALL',country:'AFG',price:600},
+    {name:'Mitch Owen',role:'ALL',country:'AUS',price:30,uncapped:true},
+    {name:'Lockie Ferguson',role:'BOWL',country:'NZ',price:200},
+    {name:'Yash Thakur',role:'BOWL',country:'IND',price:30,uncapped:true},
+    {name:'Vyshak Vijaykumar',role:'BOWL',country:'IND',price:30,uncapped:true},
+    {name:'Xavier Bartlett',role:'BOWL',country:'AUS',price:30,uncapped:true}
+  ],
+  GT:[
+    {name:'Shubman Gill',role:'BAT',country:'IND',price:1650},
+    {name:'Sai Sudharsan',role:'BAT',country:'IND',price:850,uncapped:true},
+    {name:'Shahrukh Khan',role:'BAT',country:'IND',price:400,uncapped:true},
+    {name:'Glenn Phillips',role:'BAT',country:'NZ',price:200},
+    {name:'Jos Buttler',role:'WK',country:'ENG',price:1575},
+    {name:'Kumar Kushagra',role:'WK',country:'IND',price:65,uncapped:true},
+    {name:'Anuj Rawat',role:'WK',country:'IND',price:30,uncapped:true},
+    {name:'Rahul Tewatia',role:'ALL',country:'IND',price:400,uncapped:true},
+    {name:'Washington Sundar',role:'ALL',country:'IND',price:320},
+    {name:'Jayant Yadav',role:'ALL',country:'IND',price:75},
+    {name:'Nishant Sindhu',role:'ALL',country:'IND',price:30,uncapped:true},
+    {name:'Rashid Khan',role:'BOWL',country:'AFG',price:1800},
+    {name:'Mohammad Siraj',role:'BOWL',country:'IND',price:1225},
+    {name:'Kagiso Rabada',role:'BOWL',country:'SA',price:1075},
+    {name:'Prasidh Krishna',role:'BOWL',country:'IND',price:950},
+    {name:'R. Sai Kishore',role:'BOWL',country:'IND',price:200,uncapped:true},
+    {name:'Mohd. Arshad Khan',role:'BOWL',country:'IND',price:130,uncapped:true},
+    {name:'Gurnoor Brar',role:'BOWL',country:'IND',price:130,uncapped:true},
+    {name:'Ishant Sharma',role:'BOWL',country:'IND',price:75},
+    {name:'Manav Suthar',role:'BOWL',country:'IND',price:30,uncapped:true}
+  ],
+  LSG:[
+    {name:'Rishabh Pant',role:'WK',country:'IND',price:2700},
+    {name:'Nicholas Pooran',role:'WK',country:'WI',price:2100},
+    {name:'Aiden Markram',role:'BAT',country:'SA',price:400},
+    {name:'Mitchell Marsh',role:'ALL',country:'AUS',price:1000},
+    {name:'Abdul Samad',role:'BAT',country:'IND',price:30,uncapped:true},
+    {name:'Ayush Badoni',role:'ALL',country:'IND',price:30,uncapped:true},
+    {name:'Shahbaz Ahmed',role:'ALL',country:'IND',price:30,uncapped:true},
+    {name:'Arshin Kulkarni',role:'ALL',country:'IND',price:30,uncapped:true},
+    {name:'Md Shami',role:'BOWL',country:'IND',price:1000},
+    {name:'Avesh Khan',role:'BOWL',country:'IND',price:975},
+    {name:'Mayank Yadav',role:'BOWL',country:'IND',price:1100,uncapped:true},
+    {name:'Mohsin Khan',role:'BOWL',country:'IND',price:400,uncapped:true},
+    {name:'Akash Singh',role:'BOWL',country:'IND',price:30,uncapped:true},
+    {name:'Digvesh Rathi',role:'BOWL',country:'IND',price:30,uncapped:true},
+    {name:'Manimaran Siddharth',role:'BOWL',country:'IND',price:30,uncapped:true},
+    {name:'Prince Yadav',role:'BOWL',country:'IND',price:30,uncapped:true},
+    {name:'Arjun Tendulkar',role:'ALL',country:'IND',price:30,uncapped:true},
+    {name:'Himmat Singh',role:'BAT',country:'IND',price:30,uncapped:true},
+    {name:'Matthew Breetzke',role:'BAT',country:'SA',price:30,uncapped:true}
+  ]
+};
+
+const TEAM_AUCTION_META = {
+  CSK:{purse:4340}, DC:{purse:2180}, GT:{purse:1290}, KKR:{purse:6430},
+  LSG:{purse:2295}, MI:{purse:275}, PBKS:{purse:1150}, RCB:{purse:1640},
+  RR:{purse:1605}, SRH:{purse:2550}
+};
+
+const PLAYER_SETS = [
+  { name:'Marquee', players:[
+    {name:'Rohit Sharma',role:'BAT',country:'IND',base:200,rating:94},
+    {name:'Virat Kohli',role:'BAT',country:'IND',base:200,rating:96},
+    {name:'Jasprit Bumrah',role:'BOWL',country:'IND',base:200,rating:97},
+    {name:'Ravindra Jadeja',role:'ALL',country:'IND',base:200,rating:92},
+    {name:'Mitchell Starc',role:'BOWL',country:'AUS',base:200,rating:91},
+    {name:'Pat Cummins',role:'BOWL',country:'AUS',base:200,rating:93},
+    {name:'Travis Head',role:'BAT',country:'AUS',base:200,rating:91},
+    {name:'Heinrich Klaasen',role:'WK',country:'SA',base:200,rating:92},
+    {name:'Rashid Khan',role:'BOWL',country:'AFG',base:200,rating:94},
+    {name:'Shubman Gill',role:'BAT',country:'IND',base:200,rating:92}
+  ]},
+  { name:'Batters', players:[
+    {name:'Suryakumar Yadav',role:'BAT',country:'IND',base:200,rating:93},
+    {name:'Yashasvi Jaiswal',role:'BAT',country:'IND',base:150,rating:88},
+    {name:'Ruturaj Gaikwad',role:'BAT',country:'IND',base:150,rating:86},
+    {name:'Tilak Varma',role:'BAT',country:'IND',base:100,rating:83},
+    {name:'Devdutt Padikkal',role:'BAT',country:'IND',base:75,rating:80},
+    {name:'Prithvi Shaw',role:'BAT',country:'IND',base:75,rating:79},
+    {name:'Rahmanullah Gurbaz',role:'BAT',country:'AFG',base:75,rating:81},
+    {name:'Finn Allen',role:'BAT',country:'NZ',base:75,rating:80},
+    {name:'Steve Smith',role:'BAT',country:'AUS',base:200,rating:90},
+    {name:'David Miller',role:'BAT',country:'SA',base:200,rating:89}
+  ]},
+  { name:'Wicket-keepers', players:[
+    {name:'Rishabh Pant',role:'WK',country:'IND',base:200,rating:91},
+    {name:'KL Rahul',role:'WK',country:'IND',base:200,rating:90},
+    {name:'Nicholas Pooran',role:'WK',country:'WI',base:200,rating:90},
+    {name:'Phil Salt',role:'WK',country:'ENG',base:150,rating:85},
+    {name:'Sanju Samson',role:'WK',country:'IND',base:150,rating:86},
+    {name:'Jos Buttler',role:'WK',country:'ENG',base:200,rating:91},
+    {name:'Ryan Rickelton',role:'WK',country:'SA',base:75,rating:82},
+    {name:'Dhruv Jurel',role:'WK',country:'IND',base:100,rating:83},
+    {name:'Jitesh Sharma',role:'WK',country:'IND',base:100,rating:82},
+    {name:'Quinton de Kock',role:'WK',country:'SA',base:200,rating:90}
+  ]},
+  { name:'All-rounders', players:[
+    {name:'Hardik Pandya',role:'ALL',country:'IND',base:200,rating:91},
+    {name:'Sunil Narine',role:'ALL',country:'WI',base:150,rating:89},
+    {name:'Axar Patel',role:'ALL',country:'IND',base:150,rating:87},
+    {name:'Abhishek Sharma',role:'ALL',country:'IND',base:100,rating:85},
+    {name:'Cameron Green',role:'ALL',country:'AUS',base:150,rating:86},
+    {name:'Liam Livingstone',role:'ALL',country:'ENG',base:150,rating:85},
+    {name:'Washington Sundar',role:'ALL',country:'IND',base:100,rating:82},
+    {name:'Venkatesh Iyer',role:'ALL',country:'IND',base:100,rating:81},
+    {name:'Mitchell Marsh',role:'ALL',country:'AUS',base:150,rating:84},
+    {name:'Glenn Maxwell',role:'ALL',country:'AUS',base:150,rating:85}
+  ]},
+  { name:'Fast Bowlers', players:[
+    {name:'Arshdeep Singh',role:'BOWL',country:'IND',base:150,rating:86},
+    {name:'Trent Boult',role:'BOWL',country:'NZ',base:150,rating:87},
+    {name:'Mohammed Siraj',role:'BOWL',country:'IND',base:150,rating:85},
+    {name:'Jofra Archer',role:'BOWL',country:'ENG',base:150,rating:88},
+    {name:'Kagiso Rabada',role:'BOWL',country:'SA',base:150,rating:87},
+    {name:'Josh Hazlewood',role:'BOWL',country:'AUS',base:200,rating:89},
+    {name:'Bhuvneshwar Kumar',role:'BOWL',country:'IND',base:150,rating:85},
+    {name:'Matheesha Pathirana',role:'BOWL',country:'SL',base:100,rating:84},
+    {name:'Tushar Deshpande',role:'BOWL',country:'IND',base:100,rating:80},
+    {name:'Nandre Burger',role:'BOWL',country:'SA',base:75,rating:81}
+  ]},
+  { name:'Spinners', players:[
+    {name:'Kuldeep Yadav',role:'BOWL',country:'IND',base:150,rating:88},
+    {name:'Varun Chakravarthy',role:'BOWL',country:'IND',base:100,rating:86},
+    {name:'Yuzvendra Chahal',role:'BOWL',country:'IND',base:100,rating:84},
+    {name:'Ravi Bishnoi',role:'BOWL',country:'IND',base:75,rating:82},
+    {name:'Sandeep Sharma',role:'BOWL',country:'IND',base:50,rating:80},
+    {name:'Kwena Maphaka',role:'BOWL',country:'SA',base:50,rating:78},
+    {name:'R. Sai Kishore',role:'BOWL',country:'IND',base:75,rating:82},
+    {name:'Manav Suthar',role:'BOWL',country:'IND',base:50,rating:78},
+    {name:'Shreyas Gopal',role:'BOWL',country:'IND',base:50,rating:77},
+    {name:'Mayank Markande',role:'BOWL',country:'IND',base:50,rating:78}
+  ]}
+];
+
+const ALL_PLAYERS = [];
+PLAYER_SETS.forEach(set => set.players.forEach(p => ALL_PLAYERS.push({ ...p, set: set.name })));
+
+/* =========================================================
+   HELPERS
+   ========================================================= */
+const $ = id => document.getElementById(id);
+function money(l){ return l >= 100 ? '₹'+(l/100).toFixed(2)+' Cr' : '₹'+l+' L'; }
+function initials(n){ const p=n.trim().split(/\s+/); return ((p[0]?.[0]||'')+(p[p.length-1]?.[0]||'')).toUpperCase(); }
+function increment(b){ if(b<100)return 5; if(b<200)return 10; if(b<500)return 20; return 25; }
+function shuffle(a){ const x=[...a]; for(let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [x[i],x[j]]=[x[j],x[i]];} return x; }
+
+function megaSlabTotal(count){
+  const slabs = [0, 18, 32, 43, 61, 75, 79];
+  return (slabs[count] || 0) * 100;
+}
+
+function getAuctionPool(mode, retainedNames){
+  const retainedSet = new Set(retainedNames || []);
+  if (mode === 'mega'){
+    return ALL_PLAYERS.filter(p => !retainedSet.has(p.name));
+  }
+  const allRetainedNames = new Set();
+  Object.values(RETAINED).forEach(list => list.forEach(p => allRetainedNames.add(p.name)));
+  return ALL_PLAYERS.filter(p => !allRetainedNames.has(p.name) || retainedSet.has(p.name) === false && allRetainedNames.has(p.name) && !retainedSet.has(p.name))
+    .filter(p => !retainedSet.has(p.name));
+}
+
+/* =========================================================
+   SETUP STATE
+   ========================================================= */
+let setupMode = 'mega';
+let setupControl = 'solo';
+let setupTeam = 'MI';
+let setupHumans = new Set(['MI']);
+let setupRetained = {};
+let retentionInit = {};
+
+function getRetainedSet(teamId){
+  if (!setupRetained[teamId]) setupRetained[teamId] = new Set();
+  return setupRetained[teamId];
+}
+
+/* =========================================================
+   STATE
+   ========================================================= */
+let state = {};
+
+function buildSets(mode, retainedNames, order){
+  const pool = getAuctionPool(mode, retainedNames);
+  const bySet = {};
+  pool.forEach(p => {
+    if (!bySet[p.set]) bySet[p.set] = [];
+    bySet[p.set].push(p);
+  });
+  return PLAYER_SETS
+    .filter(s => bySet[s.name]?.length)
+    .map(s => {
+      let players = [...bySet[s.name]];
+      if (order === 'rating') players.sort((a,b) => b.rating - a.rating);
+      else if (order === 'base') players.sort((a,b) => b.base - a.base);
+      else if (order === 'name') players.sort((a,b) => a.name.localeCompare(b.name));
+      else players = shuffle(players);
+      return { name: s.name, players };
+    });
+}
+
+function freshState(humanTeams, mode, retainedByTeam, order){
+  const teams = TEAMS_DATA.map(t => {
+    const meta = TEAM_AUCTION_META[t.id];
+    const retainedNames = retainedByTeam[t.id] || [];
+    const retainedPlayers = (RETAINED[t.id] || []).filter(p => retainedNames.includes(p.name));
+    const retainedOS = retainedPlayers.filter(p => p.country !== 'IND').length;
+
+    let purse;
+    let rtmCards;
+    if (mode === 'mega'){
+      purse = PURSE_START - megaSlabTotal(retainedPlayers.length);
+      rtmCards = Math.max(0, 6 - retainedPlayers.length);
+    } else {
+      const fullSquad = RETAINED[t.id] || [];
+      const retainedSet = new Set(retainedNames);
+      const releasedValue = fullSquad.filter(p => !retainedSet.has(p.name))
+                                     .reduce((sum, p) => sum + p.price, 0);
+      purse = Math.min(PURSE_START, meta.purse + releasedValue);
+      rtmCards = 0;
+    }
+
+    return {
+      ...t, purse,
+      squad: retainedPlayers.map(p => ({ ...p, retained: true })),
+      overseas: retainedOS,
+      rtmCards, rtmUsed: 0
+    };
+  });
+
+  const allRetainedNames = Object.values(retainedByTeam).flat();
+
+  return {
+    teams,
+    sets: buildSets(mode, allRetainedNames, order),
+    currentSetIdx: 0, currentPlayerIdx: 0,
+    player: null, bid: 0, bidder: null,
+    phase: 'idle', paused: false,
+    timeLeft: 10, timeMax: 10,
+    tickTimer: null, aiTimer: null,
+    log: [], results: {},
+    mode, rtmEnabled: mode === 'mega', aiAggro: 55, timerStart: 10, aiSpeed: 'normal',
+    humanTeams: [...humanTeams],
+    humanId: humanTeams[0], viewId: humanTeams[0],
+    skipsEnabled: true
+  };
+}
+
+const getTeam = id => state.teams.find(t => t.id === id);
+const getCurrentPlayer = () => state.sets[state.currentSetIdx]?.players[state.currentPlayerIdx] || null;
+
+/* =========================================================
+   SETUP RENDERING
+   ========================================================= */
+function renderSetupTeamGrid(){
+  const grid = $('teamSelectGrid');
+  grid.innerHTML = '';
+  TEAMS_DATA.forEach(t => {
+    const el = document.createElement('div');
+    el.className = 'team-option';
+    if (t.id === setupTeam) el.classList.add('selected');
+    if (setupHumans.has(t.id)) el.classList.add('human');
+
+    el.innerHTML = `
+      <div class="tb" style="background:${t.color}">${t.short}</div>
+      <div class="info">
+        <div class="tn">${t.name}</div>
+        <div class="tm">${(RETAINED[t.id] || []).length} in squad</div>
+      </div>
+      ${setupControl === 'friends' ? `<div class="human-toggle ${setupHumans.has(t.id) ? 'on' : ''}" data-toggle="${t.id}">${setupHumans.has(t.id) ? '👤' : '🤖'}</div>` : ''}
+    `;
+
+    el.addEventListener('click', e => {
+      const toggle = e.target.closest('.human-toggle');
+      if (toggle){
+        const tid = toggle.dataset.toggle;
+        if (setupHumans.has(tid)){
+          if (setupHumans.size > 1){
+            setupHumans.delete(tid);
+            if (setupTeam === tid) setupTeam = [...setupHumans][0];
+          }
+        } else {
+          setupHumans.add(tid);
+        }
+        renderSetupTeamGrid();
+        renderRetention();
+        return;
+      }
+      setupTeam = t.id;
+      if (setupControl === 'solo') setupHumans = new Set([t.id]);
+      else setupHumans.add(t.id);
+      renderSetupTeamGrid();
+      renderRetention();
+    });
+    grid.appendChild(el);
+  });
+
+  const hint = $('teamGridHint');
+  if (setupControl === 'friends'){
+    hint.textContent = `(${setupHumans.size} human · ${10 - setupHumans.size} AI) — toggle each team`;
+  } else {
+    hint.textContent = '(click a team to select yours)';
+  }
+}
+
+/* =========================================================
+   RETENTION RENDERING
+   ========================================================= */
+function renderRetention(){
+  const content = $('retentionContent');
+  const hint = $('retentionHint');
+  if (!content) return;
+
+  const team = TEAMS_DATA.find(t => t.id === setupTeam);
+  const squad = RETAINED[setupTeam] || [];
+
+  hint.textContent = `— ${team.name}`;
+
+  const initKey = setupTeam + '-' + setupMode;
+  if (!retentionInit[initKey]){
+    retentionInit[initKey] = true;
+    const rs = getRetainedSet(setupTeam);
+    rs.clear();
+    if (setupMode === 'mini'){
+      squad.forEach(p => rs.add(p.name));
+    }
+  }
+
+  if (setupMode === 'mega'){
+    renderMegaRetention(content, squad, team);
+  } else {
+    renderMiniRetention(content, squad, team);
+  }
+}
+
+function renderMegaRetention(content, squad, team){
+  const retainedSet = getRetainedSet(setupTeam);
+  const capped = squad.filter(p => !p.uncapped);
+  const uncapped = squad.filter(p => p.uncapped);
+
+  const selectedCapped = [...retainedSet].filter(n => capped.some(p => p.name === n)).length;
+  const selectedUncapped = [...retainedSet].filter(n => uncapped.some(p => p.name === n)).length;
+  const total = selectedCapped + selectedUncapped;
+
+  const deduction = megaSlabTotal(total);
+  const rtmCards = Math.max(0, 6 - total);
+
+  content.innerHTML = `
+    <div class="retention-team-label">
+      <div class="tb" style="background:${team.color}">${team.short}</div>
+      <div>
+        <h4>${team.name}</h4>
+        <p>Select up to 6 players to retain (max 5 capped + 2 uncapped)</p>
+      </div>
+    </div>
+    <div class="retention-summary">
+      <span class="pill ${total <= 6 ? 'ok' : 'warn'}">Retained: <b>${total}/6</b></span>
+      <span class="pill ${selectedCapped <= 5 ? 'ok' : 'warn'}">Capped: <b>${selectedCapped}/5</b></span>
+      <span class="pill ${selectedUncapped <= 2 ? 'ok' : 'warn'}">Uncapped: <b>${selectedUncapped}/2</b></span>
+      <span class="pill">Purse Deduction: <b>${money(deduction)}</b></span>
+      <span class="pill ${rtmCards > 0 ? 'ok' : ''}">🃏 RTM Cards: <b>${rtmCards}</b></span>
+    </div>
+    <div class="retention-player-grid">
+      ${squad.map(p => {
+        const isSelected = retainedSet.has(p.name);
+        const canSelect = !isSelected && total < 6 &&
+          (p.uncapped ? selectedUncapped < 2 : selectedCapped < 5);
+        const disabled = !isSelected && !canSelect;
+        return `
+          <div class="rp-card ${isSelected ? 'selected' : ''} ${disabled ? 'disabled' : ''}" data-player="${p.name}">
+            <div class="rp-check"></div>
+            <div class="rp-info">
+              <div class="rp-name">${p.name}</div>
+              <div class="rp-meta">
+                <span>${p.role}</span>
+                <span class="rp-tag ${p.uncapped ? 'uncapped' : 'capped'}">${p.uncapped ? 'UNCAPPED' : 'CAPPED'}</span>
+                ${p.country !== 'IND' ? '<span class="rp-tag os">OS</span>' : ''}
+              </div>
+            </div>
+            <div class="rp-price">${money(p.price)}</div>
+          </div>`;
+      }).join('')}
+    </div>
+    <div class="retention-actions">
+      <button class="btn ghost small" id="autoRetainBtn">⭐ Auto-Select Best</button>
+      <button class="btn ghost small" id="clearRetainBtn">✕ Clear All</button>
+    </div>
+  `;
+
+  bindRetentionEvents(squad);
+}
+
+function renderMiniRetention(content, squad, team){
+  const retainedSet = getRetainedSet(setupTeam);
+  const selectedPlayers = squad.filter(p => retainedSet.has(p.name));
+  const deduction = selectedPlayers.reduce((sum, p) => sum + p.price, 0);
+  const remaining = PURSE_START - deduction;
+  const squadCount = selectedPlayers.length;
+  const overseasCount = selectedPlayers.filter(p => p.country !== 'IND').length;
+
+  content.innerHTML = `
+    <div class="retention-team-label">
+      <div class="tb" style="background:${team.color}">${team.short}</div>
+      <div>
+        <h4>${team.name}</h4>
+        <p>Uncheck any player you want to release into the auction pool</p>
+      </div>
+    </div>
+    <div class="retention-summary">
+      <span class="pill ${squadCount <= 25 ? 'ok' : 'warn'}">Squad: <b>${squadCount}/25</b></span>
+      <span class="pill ${remaining >= 0 ? 'ok' : 'warn'}">Remaining: <b>${money(remaining)}</b></span>
+      <span class="pill ${overseasCount <= 8 ? 'ok' : 'warn'}">Overseas: <b>${overseasCount}/8</b></span>
+      <span class="pill">Deduction: <b>${money(deduction)}</b></span>
+      <span class="pill">🃏 RTM: Disabled</span>
+    </div>
+    <div class="retention-player-grid">
+      ${squad.map(p => {
+        const isSelected = retainedSet.has(p.name);
+        return `
+          <div class="rp-card ${isSelected ? 'selected' : ''}" data-player="${p.name}">
+            <div class="rp-check"></div>
+            <div class="rp-info">
+              <div class="rp-name">${p.name}</div>
+              <div class="rp-meta">
+                <span>${p.role}</span>
+                <span class="rp-tag ${p.uncapped ? 'uncapped' : 'capped'}">${p.uncapped ? 'UNCAPPED' : 'CAPPED'}</span>
+                ${p.country !== 'IND' ? '<span class="rp-tag os">OS</span>' : ''}
+              </div>
+            </div>
+            <div class="rp-price">${money(p.price)}</div>
+          </div>`;
+      }).join('')}
+    </div>
+    <div class="retention-actions">
+      <button class="btn ghost small" id="autoRetainBtn">⭐ Select All</button>
+      <button class="btn ghost small" id="clearRetainBtn">✕ Release All</button>
+    </div>
+  `;
+
+  bindRetentionEvents(squad);
+}
+
+function bindRetentionEvents(squad){
+  const retainedSet = getRetainedSet(setupTeam);
+
+  document.querySelectorAll('.rp-card').forEach(card => {
+    card.addEventListener('click', () => {
+      if (card.classList.contains('disabled')) return;
+      const name = card.dataset.player;
+      if (retainedSet.has(name)) retainedSet.delete(name);
+      else retainedSet.add(name);
+      renderRetention();
+    });
+  });
+
+  const autoBtn = $('autoRetainBtn');
+  if (autoBtn){
+    autoBtn.addEventListener('click', () => {
+      if (setupMode === 'mega'){
+        const sorted = [...squad].sort((a, b) => b.price - a.price);
+        retainedSet.clear();
+        let capped = 0, uncapped = 0;
+        for (const p of sorted){
+          if (capped + uncapped >= 6) break;
+          if (p.uncapped && uncapped >= 2) continue;
+          if (!p.uncapped && capped >= 5) continue;
+          retainedSet.add(p.name);
+          if (p.uncapped) uncapped++; else capped++;
+        }
+      } else {
+        squad.forEach(p => retainedSet.add(p.name));
+      }
+      renderRetention();
+    });
+  }
+
+  const clearBtn = $('clearRetainBtn');
+  if (clearBtn){
+    clearBtn.addEventListener('click', () => {
+      retainedSet.clear();
+      renderRetention();
+    });
+  }
+}
+
+/* =========================================================
+   MAIN RENDERING
+   ========================================================= */
+function renderAll(){
+  renderTeamsSidebar();
+  renderPlayer();
+  renderBid();
+  renderTimer();
+  renderControls();
+  renderNextUp();
+  renderSquadSidebar();
+  renderProgress();
+  renderTeamsGrid();
+  renderPlayerPool();
+  renderTopButtons();
+  renderSkipButtons();
+}
+
+function renderTeamsSidebar(){
+  const list = $('teamList');
+  list.innerHTML = '';
+  const sorted = [...state.teams].sort((a, b) => b.purse - a.purse);
+  sorted.forEach(t => {
+    const row = document.createElement('div');
+    row.className = 'team-row';
+    if (state.humanTeams.includes(t.id)) row.classList.add('human');
+    if (t.id === state.bidder) row.classList.add('leading');
+    if (t.squad.length >= MAX_SQUAD) row.classList.add('full');
+    const pct = Math.max(0, Math.min(100, (t.purse / PURSE_START) * 100));
+    const low = t.purse / PURSE_START < 0.25;
+    const isHuman = state.humanTeams.includes(t.id);
+    row.innerHTML = `
+      <div class="team-badge" style="background:${t.color}">${t.short}</div>
+      <div class="team-info">
+        <div class="team-name">${t.name}${isHuman ? ' 👤' : ''}</div>
+        <div class="team-meta">${money(t.purse)} · ${t.squad.length}/${MAX_SQUAD} · OS: ${t.overseas}/${MAX_OVERSEAS} · RTM: ${t.rtmCards - t.rtmUsed}</div>
+        <div class="purse-bar ${low ? 'low' : ''}"><i style="width:${pct}%"></i></div>
+      </div>`;
+    list.appendChild(row);
+  });
+  $('teamsSub').textContent = `${state.teams.length} teams`;
+}
+
+function renderPlayer(){
+  const p = state.player;
+  if (!p){
+    $('pAvatar').textContent = '—';
+    $('pName').textContent = 'Waiting for auction to start…';
+    $('pRole').textContent = '—';
+    $('pCountry').textContent = '—';
+    $('pRating').textContent = '★ —';
+    $('pSet').textContent = '—';
+    $('pBase').textContent = '—';
+    return;
+  }
+  $('pAvatar').textContent = initials(p.name);
+  $('pName').textContent = p.name;
+  $('pRole').textContent = p.role;
+  $('pCountry').textContent = p.country;
+  $('pRating').textContent = '★ ' + p.rating;
+  $('pSet').textContent = p.set || '—';
+  $('pBase').textContent = money(p.base);
+}
+
+function renderBid(){
+  const amountEl = $('bidAmount');
+  const teamEl = $('bidTeam');
+  if (!state.player || state.phase === 'idle' || state.phase === 'done'){
+    amountEl.textContent = '—';
+    teamEl.innerHTML = '<span class="dot"></span> No bids yet';
+    return;
+  }
+  amountEl.textContent = money(state.bid);
+  if (state.bidder){
+    const t = getTeam(state.bidder);
+    const isHuman = state.humanTeams.includes(t.id);
+    teamEl.innerHTML = `<span class="dot" style="background:${t.color}"></span>
+                        ${t.name}${isHuman ? ' (Human)' : ''}`;
+  } else {
+    teamEl.innerHTML = '<span class="dot"></span> No bids yet — base price';
+  }
+}
+
+function renderTimer(){
+  const pct = Math.max(0, (state.timeLeft / state.timeMax) * 100);
+  $('timerFill').style.width = pct + '%';
+  $('timerText').textContent = state.timeLeft.toFixed(1) + 's';
+  $('timerBar').classList.toggle('danger', state.timeLeft <= 3.5);
+}
+
+function nextBidAmount(){
+  if (state.bidder === null) return state.bid;
+  return state.bid + increment(state.bid);
+}
+
+function canTeamBid(team){
+  if (state.phase !== 'live' || state.paused) return false;
+  if (!state.player) return false;
+  if (team.id === state.bidder) return false;
+  const amt = nextBidAmount();
+  if (team.purse < amt) return false;
+  if (team.squad.length >= MAX_SQUAD) return false;
+  if (state.player.country !== 'IND' && team.overseas >= MAX_OVERSEAS) return false;
+  return true;
+}
+
+function renderControls(){
+  const soloMode = state.humanTeams.length === 1;
+  $('singleBid').classList.toggle('hidden', !soloMode);
+  $('multiBid').classList.toggle('hidden', soloMode);
+
+  if (soloMode) renderSoloBid();
+  else renderMultiBid();
+  renderRTM();
+}
+
+function renderSoloBid(){
+  const btn = $('bidBtn');
+  const human = getTeam(state.humanTeams[0]);
+  const amt = nextBidAmount();
+  const live = state.phase === 'live';
+
+  btn.classList.remove('is-leader', 'overseas-block', 'paused-state');
+
+  if (!live){
+    btn.disabled = true;
+    btn.textContent = state.phase === 'result' ? 'CLOSED' :
+                      state.phase === 'done' ? 'AUCTION OVER' : 'BID';
+    return;
+  }
+  if (state.paused){
+    btn.disabled = true; btn.classList.add('paused-state');
+    btn.textContent = '⏸ PAUSED';
+    return;
+  }
+  if (state.bidder === human.id){
+    btn.disabled = true; btn.classList.add('is-leader');
+    btn.textContent = 'YOU ARE THE HIGHEST BIDDER';
+    return;
+  }
+  if (human.squad.length >= MAX_SQUAD){
+    btn.disabled = true; btn.textContent = 'SQUAD FULL (25)';
+    return;
+  }
+  if (human.purse < amt){
+    btn.disabled = true; btn.textContent = 'INSUFFICIENT PURSE';
+    return;
+  }
+  if (state.player.country !== 'IND' && human.overseas >= MAX_OVERSEAS){
+    btn.disabled = true; btn.classList.add('overseas-block');
+    btn.textContent = 'OVERSEAS LIMIT (8)';
+    return;
+  }
+  btn.disabled = false;
+  btn.textContent = `BID ${money(amt)}`;
+}
+
+function renderMultiBid(){
+  const area = $('multiBid');
+  if (state.phase !== 'live'){
+    area.innerHTML = `<div style="text-align:center;color:var(--muted);font-size:.85rem;padding:14px;grid-column:1/-1">
+      ${state.phase === 'result' ? 'Bidding closed — awaiting result…' : 'Bidding has ended'}</div>`;
+    return;
+  }
+  if (state.paused){
+    area.innerHTML = `<div style="text-align:center;color:var(--gold);font-size:.85rem;padding:14px;grid-column:1/-1">
+      ⏸ PAUSED — Resume to continue</div>`;
+    return;
+  }
+
+  const amt = nextBidAmount();
+  area.innerHTML = state.humanTeams.map(id => {
+    const t = getTeam(id);
+    const leading = state.bidder === id;
+    const canBid = !leading && canTeamBid(t);
+    let label = '';
+    if (leading) label = 'LEADING';
+    else if (t.squad.length >= MAX_SQUAD) label = 'SQUAD FULL';
+    else if (t.purse < amt) label = 'LOW PURSE';
+    else if (state.player.country !== 'IND' && t.overseas >= MAX_OVERSEAS) label = 'OS LIMIT';
+    else label = 'BID';
+
+    return `<button class="btn bid ${leading ? 'leading' : ''}" data-team="${id}" ${!canBid ? 'disabled' : ''} style="border-left:3px solid ${t.color}">
+      <span class="team-tag" style="color:${leading ? 'var(--gold)' : t.color}">${t.short}</span>
+      <span class="bid-amt">${leading ? 'LEADING' : money(amt)}</span>
+      <span style="font-size:.55rem;color:var(--muted);letter-spacing:.05em;text-transform:uppercase;font-weight:800">${label}</span>
+    </button>`;
+  }).join('');
+
+  area.querySelectorAll('button[data-team]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const t = getTeam(btn.dataset.team);
+      if (canTeamBid(t)) placeBid(t, amt);
+    });
+  });
+}
+
+function renderRTM(){
+  const rtmBtn = $('rtmBtn');
+  rtmBtn.classList.add('hidden');
+  rtmBtn.classList.remove('rtm-pulse');
+
+  // Remove old "From Your Squad" badge
+  const oldBadge = document.querySelector('.badge.retained-badge');
+  if (oldBadge) oldBadge.remove();
+
+  if (state.humanTeams.length !== 1) return;
+  if (!state.player) return;
+
+  const human = getTeam(state.humanId);
+  const isFromSquad = (RETAINED[state.humanId] || []).some(r => r.name === state.player.name);
+
+  // Add "From Your Squad" badge when the player is from the human's original squad
+  if (isFromSquad && state.phase === 'live'){
+    const pcBadges = document.querySelector('.badges');
+    if (pcBadges){
+      const badge = document.createElement('span');
+      badge.className = 'badge retained-badge';
+      badge.style.cssText = 'background:rgba(192,132,252,.16);color:#c084fc;border:1px solid rgba(192,132,252,.4)';
+      badge.textContent = '🃏 From Your Squad';
+      pcBadges.appendChild(badge);
+    }
+  }
+
+  if (!state.rtmEnabled || state.phase !== 'live' || state.paused) return;
+  if (!state.bidder) return;
+  if (human.rtmCards - human.rtmUsed <= 0) return;
+  if (state.bidder === human.id) return;
+  if (!isFromSquad) return;
+
+  const amt = nextBidAmount();
+  if (human.purse < amt) return;
+
+  rtmBtn.classList.remove('hidden');
+  rtmBtn.classList.add('rtm-pulse');
+  rtmBtn.textContent = `🃏 USE RTM (${money(amt)})`;
+}
+
+function renderNextUp(){
+  const el = $('nextUp');
+  if (state.phase === 'idle' || state.phase === 'done'){
+    el.innerHTML = '—';
+    return;
+  }
+  let setIdx = state.currentSetIdx;
+  let playerIdx = state.currentPlayerIdx + 1;
+  while (setIdx < state.sets.length){
+    if (playerIdx < state.sets[setIdx].players.length){
+      const p = state.sets[setIdx].players[playerIdx];
+      el.innerHTML = `⏭ Next Up: <b>${p.name}</b> · ${p.role} · ${money(p.base)} base`;
+      return;
+    }
+    setIdx++; playerIdx = 0;
+  }
+  el.innerHTML = `🏁 Final player of the auction`;
+}
+
+function renderSquadSidebar(){
+  const select = $('squadViewerSelect');
+  const optStr = state.teams.map(t => `<option value="${t.id}">${t.name}${state.humanTeams.includes(t.id) ? ' 👤' : ''}</option>`).join('');
+  if (select.innerHTML !== optStr) select.innerHTML = optStr;
+  select.value = state.viewId;
+
+  const t = getTeam(state.viewId) || getTeam(state.humanId);
+  $('squadSub').textContent = t.short;
+  $('squadPurse').textContent = 'Purse: ' + money(t.purse);
+  $('squadCount').textContent = `${t.squad.length} / ${MAX_SQUAD}`;
+
+  const boxC = $('squadConstraints');
+  const sizeOk = t.squad.length >= MIN_SQUAD;
+  const osOk = t.overseas <= MAX_OVERSEAS;
+  boxC.innerHTML = `
+    <span class="constraint ${sizeOk ? 'ok' : 'bad'}">MIN ${MIN_SQUAD}</span>
+    <span class="constraint ${t.squad.length <= MAX_SQUAD ? 'ok' : 'bad'}">MAX ${MAX_SQUAD}</span>
+    <span class="constraint ${osOk ? 'ok' : 'bad'}">OS ${t.overseas}/${MAX_OVERSEAS}</span>`;
+
+  const rtmEl = $('rtmIndicator');
+  if (rtmEl){
+    const rtmLeft = t.rtmCards - t.rtmUsed;
+    if (state.mode === 'mega'){
+      rtmEl.innerHTML = `<span class="constraint ${rtmLeft > 0 ? 'ok' : 'bad'}" style="font-size:.68rem;padding:5px 10px">
+        🃏 RTM CARDS: ${rtmLeft} / ${t.rtmCards}
+      </span>`;
+    } else {
+      rtmEl.innerHTML = `<span class="constraint" style="font-size:.68rem;padding:5px 10px">
+        🃏 RTM: Disabled in Mini Auction
+      </span>`;
+    }
+  }
+
+  const box = $('squadList');
+  if (!t.squad.length){
+    box.innerHTML = '<div class="empty">No players purchased yet</div>';
+    return;
+  }
+  const order = ['WK', 'BAT', 'ALL', 'BOWL'];
+  const labels = { WK:'Wicket-keepers', BAT:'Batters', ALL:'All-rounders', BOWL:'Bowlers' };
+  box.innerHTML = '';
+  order.forEach(role => {
+    const group = t.squad.filter(p => p.role === role);
+    if (!group.length) return;
+    const h = document.createElement('div');
+    h.className = 'squad-group';
+    h.textContent = `${labels[role]} (${group.length})`;
+    box.appendChild(h);
+    group.forEach(p => {
+      const el = document.createElement('div');
+      el.className = 'squad-item';
+      const osTag = p.country !== 'IND' ? ' <span class="ov">OS</span>' : '';
+      const rtmTag = p.rtm ? ' <span class="rtm-tag">RTM</span>' : '';
+      el.innerHTML = `<span class="nm">${p.name}${osTag}${rtmTag}</span>
+                      <span class="pr">${money(p.price)}</span>`;
+      box.appendChild(el);
+    });
+  });
+}
+
+function renderProgress(){
+  const totalSets = state.sets.length;
+  const totalPlayers = state.sets.reduce((sum, s) => sum + s.players.length, 0);
+
+  if (state.phase === 'idle'){
+    $('progressText').textContent = 'Auction not started';
+    $('poolText').textContent = `${totalPlayers} players in pool`;
+    $('progressLine').classList.remove('paused');
+    return;
+  }
+  if (state.phase === 'done'){
+    $('progressText').textContent = 'Auction complete';
+    $('poolText').textContent = '—';
+    return;
+  }
+
+  const currentSet = state.sets[state.currentSetIdx];
+  if (!currentSet) return;
+
+  $('progressLine').classList.toggle('paused', state.paused);
+  if (state.paused){
+    $('progressText').textContent = '⏸ PAUSED';
+  } else {
+    $('progressText').textContent = `Set ${state.currentSetIdx + 1}/${totalSets}: ${currentSet.name} · Player ${state.currentPlayerIdx + 1}/${currentSet.players.length}`;
+  }
+  const done = Object.keys(state.results).length;
+  $('poolText').textContent = `${totalPlayers - done} remaining`;
+}
+
+function renderTeamsGrid(){
+  const grid = $('teamsGrid');
+  grid.innerHTML = '';
+  state.teams.forEach(t => {
+    const card = document.createElement('div');
+    card.className = 'team-card';
+    const slotsLeft = MAX_SQUAD - t.squad.length;
+    const osLeft = MAX_OVERSEAS - t.overseas;
+    const retained = t.squad.filter(p => p.retained).length;
+    const isHuman = state.humanTeams.includes(t.id);
+
+    card.innerHTML = `
+      <div class="team-card-header">
+        <div class="tb" style="background:${t.color}">${t.short}</div>
+        <div>
+          <h3>${t.name}${isHuman ? ' 👤' : ''}</h3>
+          <div class="sub">${t.squad.length} players · ${t.overseas} overseas · ${retained} retained</div>
+        </div>
+      </div>
+      <div class="stat-row"><span>Remaining Purse</span><strong>${money(t.purse)}</strong></div>
+      <div class="stat-row"><span>Slots Available</span><strong>${slotsLeft} / ${MAX_SQUAD}</strong></div>
+      <div class="stat-row"><span>Overseas Slots</span><strong class="${osLeft <= 1 ? 'warn' : ''}">${osLeft} left</strong></div>
+      <div class="stat-row"><span>RTM Cards</span><strong>${t.rtmCards - t.rtmUsed} / ${t.rtmCards}</strong></div>
+      <div class="needs"><b>Needs:</b> ${slotsLeft} more player${slotsLeft !== 1 ? 's' : ''} · ${osLeft} overseas slot${osLeft !== 1 ? 's' : ''} · ${money(t.purse)} purse left</div>
+      <button class="btn ghost small" onclick="openSquadModal('${t.id}')">View Full Squad</button>`;
+    grid.appendChild(card);
+  });
+}
+
+function renderPlayerPool(){
+  const body = $('playerPoolBody');
+  const sub = $('playerPoolSub');
+  const pool = state.sets.reduce((acc, s) => acc.concat(s.players), []);
+  const soldCount = Object.values(state.results).filter(r => r.sold).length;
+  sub.textContent = `${soldCount} sold / ${pool.length} in pool`;
+
+  body.innerHTML = '';
+  pool.forEach((p, i) => {
+    let status = 'Available', teamName = '—', priceStr = '—', rowClass = 'status-available';
+    const res = state.results[p.name];
+    if (state.player && state.player.name === p.name && state.phase === 'live'){
+      status = 'Bidding…'; rowClass = 'status-bidding';
+    } else if (res){
+      if (res.sold){
+        status = 'Sold';
+        teamName = getTeam(res.teamId)?.name || '—';
+        priceStr = money(res.price);
+        rowClass = 'status-sold';
+      } else {
+        status = 'Unsold'; rowClass = 'status-unsold';
+      }
+    }
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${i+1}</td><td><strong>${p.name}</strong></td><td>${p.role}</td>
+      <td>${p.country}</td><td>${p.set}</td><td>${money(p.base)}</td>
+      <td>${p.rating}</td><td class="${rowClass}">${status}</td>
+      <td>${teamName}</td><td>${priceStr}</td>`;
+    body.appendChild(tr);
+  });
+}
+
+function renderTopButtons(){
+  const pauseBtn = $('pauseBtn');
+  const stopBtn = $('stopBtn');
+  const active = state.phase === 'live' || state.phase === 'result';
+  pauseBtn.disabled = state.phase !== 'live';
+  stopBtn.disabled = !active;
+  if (state.paused){
+    pauseBtn.textContent = '▶ Resume';
+    pauseBtn.classList.add('resume-mode');
+  } else {
+    pauseBtn.textContent = '⏸ Pause';
+    pauseBtn.classList.remove('resume-mode');
+  }
+}
+
+function renderSkipButtons(){
+  const enabled = state.skipsEnabled && state.phase === 'live' && !state.paused;
+  $('skipPlayerBtn').disabled = !enabled;
+  $('skipSetBtn').disabled = !enabled;
+}
+
+function addLog(text, type){
+  state.log.unshift({ text, type });
+  if (state.log.length > 5) state.log.pop();
+  $('log').innerHTML = state.log
+    .map(l => `<div class="log-item ${l.type || ''}">${l.text}</div>`).join('');
+}
+
+function flash(title, sub, type){
+  const el = $('flash');
+  const h = $('flashTitle');
+  h.textContent = title;
+  h.className = type;
+  $('flashSub').innerHTML = sub;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 1500);
+}
+
+/* =========================================================
+   AUCTION FLOW
+   ========================================================= */
+function startPlayer(){
+  clearInterval(state.tickTimer);
+  clearTimeout(state.aiTimer);
+
+  if (state.currentSetIdx >= state.sets.length){ finishAuction(); return; }
+  const player = getCurrentPlayer();
+  if (!player){ finishAuction(); return; }
+
+  state.player = player;
+  state.bid = player.base;
+  state.bidder = null;
+  state.phase = 'live';
+  state.paused = false;
+  state.timeLeft = state.timerStart;
+  state.timeMax = state.timerStart;
+
+  renderAll();
+  startTick();
+  scheduleAI();
+}
+
+function startTick(){
+  clearInterval(state.tickTimer);
+  state.tickTimer = setInterval(() => {
+    if (state.phase !== 'live' || state.paused) return;
+    state.timeLeft -= 0.1;
+    if (state.timeLeft <= 0){
+      state.timeLeft = 0;
+      renderTimer();
+      resolve();
+      return;
+    }
+    renderTimer();
+    renderControls();
+  }, 100);
+}
+
+function placeBid(team, amount){
+  state.bid = amount;
+  state.bidder = team.id;
+  state.timeLeft = Math.min(state.timerStart, state.timeLeft + 5);
+  state.timeMax = state.timerStart;
+
+  renderBid();
+  renderTeamsSidebar();
+  renderTimer();
+  renderControls();
+  scheduleAI();
+}
+
+function humanBid(){
+  if (state.phase !== 'live' || state.paused) return;
+  if (state.humanTeams.length !== 1) return;
+  const team = getTeam(state.humanId);
+  if (!canTeamBid(team)) return;
+  placeBid(team, nextBidAmount());
+}
+
+function useRTM(){
+  if (state.phase !== 'live' || state.paused) return;
+  const human = getTeam(state.humanId);
+  if (!state.rtmEnabled || human.rtmCards - human.rtmUsed <= 0) return;
+  if (!state.bidder || state.bidder === state.humanId) return;
+  const wasRetained = (RETAINED[state.humanId] || []).some(r => r.name === state.player.name);
+  if (!wasRetained) return;
+  const amt = nextBidAmount();
+  if (human.purse < amt) return;
+
+  human.rtmUsed++;
+  human.purse -= amt;
+  human.squad.push({ ...state.player, price: amt, retained: false, rtm: true });
+  if (state.player.country !== 'IND') human.overseas++;
+  state.results[state.player.name] = { sold: true, teamId: human.id, price: amt, rtm: true };
+
+  flash('RTM USED!', `<b>${state.player.name}</b> → ${human.name} for <b>${money(amt)}</b>`, 'rtm');
+  addLog(`RTM: ${state.player.name} → ${human.short} for ${money(amt)}`, 'rtm');
+
+  clearInterval(state.tickTimer);
+  clearTimeout(state.aiTimer);
+  state.phase = 'result';
+  renderAll();
+  setTimeout(advanceAndStart, 1600);
+}
+
+function scheduleAI(){
+  clearTimeout(state.aiTimer);
+  const speeds = { slow: [1500, 2500], normal: [600, 1400], fast: [300, 700], instant: [100, 300] };
+  const [min, max] = speeds[state.aiSpeed] || speeds.normal;
+  state.aiTimer = setTimeout(aiStep, min + Math.random() * (max - min));
+}
+
+function aiStep(){
+  if (state.phase !== 'live' || state.paused) return;
+  const player = state.player;
+  const amt = nextBidAmount();
+  const candidates = state.teams.filter(t => {
+    if (t.id === state.bidder) return false;
+    if (state.humanTeams.includes(t.id)) return false;
+    if (t.purse < amt) return false;
+    if (t.squad.length >= MAX_SQUAD) return false;
+    if (player.country !== 'IND' && t.overseas >= MAX_OVERSEAS) return false;
+    return true;
+  });
+  if (!candidates.length) return;
+
+  const weights = candidates.map(t => interest(t, player, amt));
+  const total = weights.reduce((a, b) => a + b, 0);
+  if (total <= 0.08) return;
+  if (Math.random() < 0.10){ scheduleAI(); return; }
+
+  let r = Math.random() * total;
+  let pick = candidates[candidates.length - 1];
+  for (let i = 0; i < candidates.length; i++){
+    r -= weights[i];
+    if (r <= 0){ pick = candidates[i]; break; }
+  }
+  placeBid(pick, amt);
+}
+
+function interest(team, player, amt){
+  if (team.purse < amt) return 0;
+  let score = 0.30;
+  const sameRole = team.squad.filter(p => p.role === player.role).length;
+  if (sameRole === 0) score += 0.35;
+  else if (sameRole === 1) score += 0.15;
+  else score -= 0.10 * Math.min(sameRole - 1, 3);
+  const size = team.squad.length;
+  if (size < 8) score += 0.40;
+  else if (size < MIN_SQUAD) score += 0.20;
+  else if (size >= 22) score -= 0.30;
+  const purseAfter = (team.purse - amt) / 100;
+  if (purseAfter < 15) score -= 0.30;
+  if (purseAfter < 8) score -= 0.45;
+  if (player.country !== 'IND'){
+    const osLeft = MAX_OVERSEAS - team.overseas;
+    if (osLeft <= 1) score -= 0.30;
+    if (osLeft <= 0) return 0;
+  }
+  const overpay = amt / player.base;
+  if (overpay > 2.2) score -= (overpay - 2.2) * 0.16;
+  score += (player.rating - 82) * 0.025;
+  score *= (state.aiAggro / 55);
+  return Math.max(0, score);
+}
+
+function resolve(){
+  clearInterval(state.tickTimer);
+  clearTimeout(state.aiTimer);
+
+  if (state.bidder){
+    const team = getTeam(state.bidder);
+    team.purse -= state.bid;
+    team.squad.push({ ...state.player, price: state.bid, retained: false });
+    if (state.player.country !== 'IND') team.overseas++;
+    state.results[state.player.name] = { sold: true, teamId: team.id, price: state.bid };
+    flash('SOLD!', `<b>${state.player.name}</b> → ${team.name} for <b>${money(state.bid)}</b>`, 'sold');
+    addLog(`${state.player.name} → ${team.short} for ${money(state.bid)}`, 'sold');
+  } else {
+    state.results[state.player.name] = { sold: false };
+    flash('UNSOLD', `<b>${state.player.name}</b> found no takers`, 'unsold');
+    addLog(`${state.player.name} went UNSOLD`, 'unsold');
+  }
+  state.phase = 'result';
+  renderAll();
+  setTimeout(advanceAndStart, 1600);
+}
+
+function advanceAndStart(){
+  state.currentPlayerIdx++;
+  const currentSet = state.sets[state.currentSetIdx];
+  if (!currentSet || state.currentPlayerIdx >= currentSet.players.length){
+    state.currentSetIdx++;
+    state.currentPlayerIdx = 0;
+    if (state.currentSetIdx >= state.sets.length){
+      finishAuction(); return;
+    }
+  }
+  startPlayer();
+}
+
+/* =========================================================
+   SKIP CONTROLS — HAMMER TO HIGHEST BIDDER AT LAST BID PRICE
+   ========================================================= */
+function skipPlayer(){
+  if (state.phase !== 'live' || state.paused || !state.skipsEnabled) return;
+  clearInterval(state.tickTimer);
+  clearTimeout(state.aiTimer);
+
+  if (state.bidder){
+    // Hammer the player to the current highest bidder at their last bid price
+    const team = getTeam(state.bidder);
+    team.purse -= state.bid;
+    team.squad.push({ ...state.player, price: state.bid, retained: false });
+    if (state.player.country !== 'IND') team.overseas++;
+    state.results[state.player.name] = { sold: true, teamId: team.id, price: state.bid };
+
+    flash('HAMMERED!', `<b>${state.player.name}</b> → ${team.name} for <b>${money(state.bid)}</b>`, 'sold');
+    addLog(`${state.player.name} → ${team.short} for ${money(state.bid)} (hammered)`, 'sold');
+  } else {
+    state.results[state.player.name] = { sold: false };
+    flash('UNSOLD', `<b>${state.player.name}</b> had no bids`, 'unsold');
+    addLog(`${state.player.name} went UNSOLD (no bids)`, 'unsold');
+  }
+
+  state.phase = 'result';
+  renderAll();
+  setTimeout(advanceAndStart, 1600);
+}
+
+function skipSet(){
+  if (state.phase !== 'live' || state.paused || !state.skipsEnabled) return;
+  const set = state.sets[state.currentSetIdx];
+  if (!set) return;
+
+  clearInterval(state.tickTimer);
+  clearTimeout(state.aiTimer);
+
+  // First — hammer the current player if there's a bidder
+  let currentResult = '';
+  let flashType = 'sold';
+  if (state.bidder){
+    const team = getTeam(state.bidder);
+    team.purse -= state.bid;
+    team.squad.push({ ...state.player, price: state.bid, retained: false });
+    if (state.player.country !== 'IND') team.overseas++;
+    state.results[state.player.name] = { sold: true, teamId: team.id, price: state.bid };
+    currentResult = `<b>${state.player.name}</b> → ${team.name} for <b>${money(state.bid)}</b>`;
+    addLog(`${state.player.name} → ${team.short} for ${money(state.bid)} (hammered)`, 'sold');
+  } else {
+    state.results[state.player.name] = { sold: false };
+    currentResult = `<b>${state.player.name}</b> unsold (no bids)`;
+    addLog(`${state.player.name} went UNSOLD (no bids)`, 'unsold');
+    flashType = 'unsold';
+  }
+
+  // Skip all remaining players in the set
+  const remaining = set.players.length - state.currentPlayerIdx - 1;
+  for (let i = state.currentPlayerIdx + 1; i < set.players.length; i++){
+    const p = set.players[i];
+    if (!state.results[p.name]) state.results[p.name] = { sold: false };
+  }
+
+  const remainingMsg = remaining > 0
+    ? `${remaining} player${remaining !== 1 ? 's' : ''} in set marked unsold`
+    : `End of set`;
+  addLog(`Set "${set.name}" skipped — ${remainingMsg}`, 'unsold');
+
+  flash('SET SKIPPED', `${currentResult}<br><span style="font-size:.85rem;color:var(--muted)">${remainingMsg}</span>`, flashType);
+
+  state.currentSetIdx++;
+  state.currentPlayerIdx = 0;
+  state.phase = 'result';
+  renderAll();
+  setTimeout(() => {
+    if (state.currentSetIdx >= state.sets.length) finishAuction();
+    else startPlayer();
+  }, 1800);
+}
+
+function togglePause(){
+  if (state.phase !== 'live') return;
+  state.paused = !state.paused;
+  if (state.paused){
+    clearInterval(state.tickTimer);
+    clearTimeout(state.aiTimer);
+    addLog('⏸ Auction paused', '');
+  } else {
+    startTick();
+    scheduleAI();
+    addLog('▶ Auction resumed', '');
+  }
+  renderAll();
+}
+
+function stopAuction(){
+  if (!['live','result','paused'].includes(state.phase)) return;
+  if (!confirm('Stop the auction now and announce the winner based on current squads?')) return;
+  clearInterval(state.tickTimer);
+  clearTimeout(state.aiTimer);
+  state.paused = false;
+  state.phase = 'done';
+  renderAll();
+  showWinner();
+}
+
+function calculateScore(team){
+  const squad = team.squad;
+  let score = 0;
+  if (squad.length >= MIN_SQUAD && squad.length <= MAX_SQUAD) score += 200;
+  else if (squad.length < MIN_SQUAD) score -= (MIN_SQUAD - squad.length) * 20;
+  else score -= 50;
+
+  const roles = {
+    WK: squad.filter(p => p.role === 'WK').length,
+    BAT: squad.filter(p => p.role === 'BAT').length,
+    ALL: squad.filter(p => p.role === 'ALL').length,
+    BOWL: squad.filter(p => p.role === 'BOWL').length
+  };
+  if (roles.WK >= 2) score += 60; else if (roles.WK >= 1) score += 30;
+  if (roles.BAT >= 4) score += 60; else if (roles.BAT >= 2) score += 30;
+  if (roles.ALL >= 3) score += 60; else if (roles.ALL >= 1) score += 30;
+  if (roles.BOWL >= 4) score += 60; else if (roles.BOWL >= 2) score += 30;
+
+  const ratings = squad.map(p => p.rating || 78).sort((a, b) => b - a);
+  const top11 = ratings.slice(0, 11);
+  const avg = top11.length ? top11.reduce((a, b) => a + b, 0) / top11.length : 0;
+  score += Math.round(avg * 8);
+
+  if (team.overseas >= 6 && team.overseas <= 8) score += 100;
+  else if (team.overseas >= 4) score += 50;
+
+  const stars = squad.filter(p => (p.rating || 0) >= 90).length;
+  score += stars * 25;
+
+  return { score: Math.round(score), avgTop11: avg };
+}
+
+function finishAuction(){
+  state.phase = 'done';
+  clearInterval(state.tickTimer);
+  clearTimeout(state.aiTimer);
+  state.paused = false;
+  renderAll();
+  showWinner();
+}
+
+function showWinner(){
+  const ranked = state.teams.map(t => ({ team: t, ...calculateScore(t) }))
+    .sort((a, b) => b.score - a.score);
+  const winner = ranked[0];
+
+  $('winnerName').textContent = winner.team.name;
+  $('winnerName').style.color = winner.team.color === '#f5d33a' ? '#ffc94d' : winner.team.color;
+  $('winnerSub').textContent = `Score: ${winner.score} · ${winner.team.squad.length} players · ${winner.team.overseas} overseas${state.humanTeams.includes(winner.team.id) ? ' · 👤 Human team!' : ''}`;
+
+  $('winnerStats').innerHTML = `
+    <div class="winner-stat"><div class="winner-stat-label">Final Score</div><div class="winner-stat-value gold">${winner.score}</div></div>
+    <div class="winner-stat"><div class="winner-stat-label">Squad Size</div><div class="winner-stat-value">${winner.team.squad.length}</div></div>
+    <div class="winner-stat"><div class="winner-stat-label">Overseas</div><div class="winner-stat-value">${winner.team.overseas}</div></div>
+    <div class="winner-stat"><div class="winner-stat-label">Top XI Avg</div><div class="winner-stat-value">${winner.avgTop11.toFixed(1)}</div></div>
+    <div class="winner-stat"><div class="winner-stat-label">Purse Left</div><div class="winner-stat-value">${money(winner.team.purse)}</div></div>`;
+
+  const standings = $('standings');
+  standings.innerHTML = '';
+  ranked.forEach((r, i) => {
+    const row = document.createElement('div');
+    row.className = 'standing-row' + (i === 0 ? ' winner' : '');
+    const isHuman = state.humanTeams.includes(r.team.id);
+    row.innerHTML = `
+      <div class="standing-rank">${i === 0 ? '🥇' : '#' + (i + 1)}</div>
+      <div class="standing-badge" style="background:${r.team.color}">${r.team.short}</div>
+      <div style="flex:1">
+        <div class="standing-name">${r.team.name}${isHuman ? ' 👤' : ''}</div>
+        <div class="standing-detail">${r.team.squad.length} players · ${r.team.overseas} OS · ${money(r.team.purse)} left</div>
+      </div>
+      <div class="standing-score">${r.score}</div>`;
+    standings.appendChild(row);
+  });
+
+  $('winnerOverlay').classList.add('show');
+}
+
+function backToSetup(){
+  clearInterval(state.tickTimer);
+  clearTimeout(state.aiTimer);
+  $('winnerOverlay').classList.remove('show');
+  $('mainApp').classList.add('hidden');
+  $('setupScreen').classList.remove('hidden');
+  retentionInit = {};
+  renderSetupTeamGrid();
+  renderRetention();
+}
+
+function openSquadModal(teamId){
+  const t = getTeam(teamId);
+  if (!t) return;
+  $('modalTitle').textContent = `${t.name} — Full Squad`;
+  const order = ['WK', 'BAT', 'ALL', 'BOWL'];
+  const labels = { WK:'Wicket-keepers', BAT:'Batters', ALL:'All-rounders', BOWL:'Bowlers' };
+  let html = `<div style="margin-bottom:10px;font-size:.78rem;color:var(--muted)">
+    Purse: <b style="color:var(--gold)">${money(t.purse)}</b> ·
+    Players: <b>${t.squad.length}</b> ·
+    Overseas: <b>${t.overseas}</b> ·
+    RTM: <b>${t.rtmCards - t.rtmUsed}</b>
+  </div>`;
+  order.forEach(role => {
+    const group = t.squad.filter(p => p.role === role);
+    if (!group.length) return;
+    html += `<h4 style="margin:12px 0 6px;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:#5f7396">${labels[role]} (${group.length})</h4>`;
+    html += `<table class="squad-table"><thead><tr><th>Player</th><th>Country</th><th>Type</th><th>Price</th></tr></thead><tbody>`;
+    group.forEach(p => {
+      let type = p.retained ? 'Retained' : (p.rtm ? 'RTM' : 'Auction');
+      html += `<tr><td>${p.name}</td><td>${p.country}</td><td>${type}</td><td class="price">${money(p.price)}</td></tr>`;
+    });
+    html += `</tbody></table>`;
+  });
+  $('modalBody').innerHTML = html;
+  $('squadModal').classList.add('open');
+}
+function closeSquadModal(){ $('squadModal').classList.remove('open'); }
+
+function switchTab(name){
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelector(`.tab[data-tab="${name}"]`).classList.add('active');
+  $('tab-auction').classList.toggle('hidden', name !== 'auction');
+  $('tab-teams').classList.toggle('hidden', name !== 'teams');
+  $('tab-players').classList.toggle('hidden', name !== 'players');
+  if (name === 'teams') renderTeamsGrid();
+  if (name === 'players') renderPlayerPool();
+}
+
+/* =========================================================
+   INIT
+   ========================================================= */
+function init(){
+  document.querySelectorAll('#modeCards .mode-card').forEach(card => {
+    card.addEventListener('click', () => {
+      setupMode = card.dataset.mode;
+      document.querySelectorAll('#modeCards .mode-card').forEach(c => c.classList.remove('selected'));
+      card.classList.add('selected');
+      renderRetention();
+    });
+  });
+
+  document.querySelectorAll('#controlCards .mode-card').forEach(card => {
+    card.addEventListener('click', () => {
+      setupControl = card.dataset.control;
+      document.querySelectorAll('#controlCards .mode-card').forEach(c => c.classList.remove('selected'));
+      card.classList.add('selected');
+      if (setupControl === 'solo') setupHumans = new Set([setupTeam]);
+      renderSetupTeamGrid();
+      renderRetention();
+    });
+  });
+
+  $('setupTimer').addEventListener('input', e => {
+    $('setupTimerVal').textContent = e.target.value;
+  });
+  $('setupAggro').addEventListener('input', e => {
+    $('setupAggroVal').textContent = e.target.value;
+  });
+
+  $('setupStartBtn').addEventListener('click', () => {
+    const timer = parseInt($('setupTimer').value);
+    const aggro = parseInt($('setupAggro').value);
+    const order = $('setupOrder').value;
+    const speed = $('setupSpeed').value;
+    const skips = $('setupSkips').checked;
+
+    const humanTeams = setupControl === 'solo' ? [setupTeam] : [...setupHumans];
+
+    const retainedByTeam = {};
+    TEAMS_DATA.forEach(t => {
+      if (humanTeams.includes(t.id)){
+        const rs = getRetainedSet(t.id);
+        retainedByTeam[t.id] = [...rs];
+      } else {
+        if (setupMode === 'mega'){
+          retainedByTeam[t.id] = [];
+        } else {
+          retainedByTeam[t.id] = (RETAINED[t.id] || []).map(p => p.name);
+        }
+      }
+    });
+
+    state = freshState(humanTeams, setupMode, retainedByTeam, order);
+    state.timerStart = timer;
+    state.timeLeft = timer;
+    state.timeMax = timer;
+    state.aiAggro = aggro;
+    state.aiSpeed = speed;
+    state.skipsEnabled = skips;
+
+    $('modeTag').textContent = setupMode === 'mega' ? 'MEGA' : 'MINI';
+    const totalPlayers = state.sets.reduce((sum, s) => sum + s.players.length, 0);
+    $('headerSub').textContent = `${state.humanTeams.length} human · ${10 - state.humanTeams.length} AI · ${totalPlayers} players · ${state.sets.length} sets`;
+
+    $('setupScreen').classList.add('hidden');
+    $('mainApp').classList.remove('hidden');
+    $('winnerOverlay').classList.remove('show');
+    $('log').innerHTML = '';
+
+    addLog(`Auction started — ${setupMode === 'mega' ? 'Mega' : 'Mini'} mode`, '');
+    const totalRetained = Object.values(retainedByTeam).flat().length;
+    addLog(`${totalRetained} player(s) retained across all teams`, '');
+    renderAll();
+    startPlayer();
+  });
+
+  $('pauseBtn').addEventListener('click', togglePause);
+  $('stopBtn').addEventListener('click', stopAuction);
+  $('restartBtn').addEventListener('click', () => {
+    if (!confirm('Restart the auction with the same settings?')) return;
+    clearInterval(state.tickTimer);
+    clearTimeout(state.aiTimer);
+    $('winnerOverlay').classList.remove('show');
+    const snapshot = {
+      humanTeams: state.humanTeams, mode: state.mode,
+      timerStart: state.timerStart, aiAggro: state.aiAggro,
+      aiSpeed: state.aiSpeed, skipsEnabled: state.skipsEnabled
+    };
+    const retainedByTeam = {};
+    state.teams.forEach(t => {
+      retainedByTeam[t.id] = t.squad.filter(p => p.retained).map(p => p.name);
+    });
+    state = freshState(snapshot.humanTeams, snapshot.mode, retainedByTeam, 'shuffle');
+    state.timerStart = snapshot.timerStart;
+    state.timeLeft = snapshot.timerStart;
+    state.timeMax = snapshot.timerStart;
+    state.aiAggro = snapshot.aiAggro;
+    state.aiSpeed = snapshot.aiSpeed;
+    state.skipsEnabled = snapshot.skipsEnabled;
+    $('log').innerHTML = '';
+    addLog('Auction restarted', '');
+    renderAll();
+    startPlayer();
+  });
+  $('backToSetupBtn').addEventListener('click', () => {
+    if (state.phase !== 'idle' && state.phase !== 'done'){
+      if (!confirm('Return to setup? Current progress will be lost.')) return;
+    }
+    backToSetup();
+  });
+
+  $('bidBtn').addEventListener('click', humanBid);
+  $('rtmBtn').addEventListener('click', useRTM);
+  $('skipPlayerBtn').addEventListener('click', skipPlayer);
+  $('skipSetBtn').addEventListener('click', skipSet);
+
+  $('squadViewerSelect').addEventListener('change', e => {
+    state.viewId = e.target.value;
+    renderSquadSidebar();
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.code === 'Space' && !e.repeat){
+      e.preventDefault();
+      if (state.humanTeams.length === 1 && !$('bidBtn').disabled) humanBid();
+    }
+    if (e.code === 'Escape') closeSquadModal();
+    if (e.code === 'KeyP' && !e.repeat) togglePause();
+  });
+
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => switchTab(tab.dataset.tab));
+  });
+
+  $('squadModal').addEventListener('click', e => {
+    if (e.target === $('squadModal')) closeSquadModal();
+  });
+
+  renderSetupTeamGrid();
+  renderRetention();
+}
+
+init();
+</script>
+<script src="auction-fixes.js"></script>
+</body>
+</html>

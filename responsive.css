@@ -1,0 +1,22 @@
+/* Tablet and mobile layouts for IPL Mock Auction */
+@media (max-width:1320px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .layout .stage{order:-1}
+}
+@media (max-width:768px){
+  body{padding:8px}
+  .setup-screen{padding:10px}
+  .mode-cards,.teams-grid{grid-template-columns:1fr}
+  .tab{min-width:100px}
+  .skip-controls{width:100%}
+  .skip-controls .btn{flex:1}
+}
+@media (max-width:480px){
+  .setup-header h1{font-size:1.35rem}
+  .brand h1{font-size:.9rem}
+  .tabs{flex-direction:column}
+  .retention-player-grid{grid-template-columns:1fr}
+  .multi-bid{grid-template-columns:1fr 1fr}
+  .pc-top h2{font-size:1.1rem}
+  .standing-row{gap:8px;padding:10px}
+}
